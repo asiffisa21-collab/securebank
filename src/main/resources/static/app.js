@@ -1,3 +1,16 @@
+// Auto-connect to Render backend when opened on Cloudflare Pages
+const API_BASE_URL = window.location.hostname.endsWith("pages.dev")
+    ? "https://securebank-2tx9.onrender.com"
+    : "";
+
+const originalFetch = window.fetch;
+window.fetch = function (url, options) {
+    if (typeof url === "string" && url.startsWith("/api")) {
+        url = API_BASE_URL + url;
+    }
+    return originalFetch.call(window, url, options);
+};
+
 const loginSection = document.getElementById("login-section");
 const dashboardSection = document.getElementById("dashboard-section");
 const loginForm = document.getElementById("login-form");
