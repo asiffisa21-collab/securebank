@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank — Modern Digital Banking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Top Dark Announcement Bar -->
+<div class="top-banner">
+    <span>SecureBank Digital &middot; Instant deposits, withdrawals &amp; zero-fee transfers &rarr;</span>
+</div>
+
+<!-- Main Navigation Bar -->
+<header class="navbar">
+    <div class="nav-inner">
+        <div class="brand-logo">
+            <span class="brand-dot"></span>
+            <span class="brand-text">SecureBank</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#login-box">Login</a>
+            <a href="#signup-box">Open Account</a>
+            <a href="#features-strip">Security</a>
+        </nav>
+    </div>
+</header>
+
+<!-- 1. LANDING & AUTH SECTION -->
+<div id="login-section">
+    <main class="hero-wrapper">
+        <div class="hero-grid">
+
+            <!-- Left Side: Modern Hero Typography -->
+            <div class="hero-left">
+                <h1 class="hero-title">
+                    SecureBank builds modern banking that transforms everyday finance into instant, effortless control.
+                </h1>
+
+                <div class="hero-actions">
+                    <a href="#login-box" class="pill-btn primary-pill">Access your account &rarr;</a>
+                    <a href="#signup-box" class="pill-btn glass-pill">Create account</a>
+                </div>
+
+                <p class="hero-eyebrow">
+                    DIGITAL BANKING ACROSS DEPOSITS &middot; WITHDRAWALS &middot; TRANSFERS &middot; STATEMENTS
+                </p>
+            </div>
+
+            <!-- Right Side: Frosted Glass Login & Signup Card -->
+            <!-- Right Side: Sliding Auth Card -->
+            <div class="hero-right">
+                <div class="glass-card auth-card">
+                    <div class="auth-tabs">
+                        <button type="button" class="auth-tab active" id="tab-login">Sign In</button>
+                        <button type="button" class="auth-tab" id="tab-signup">Create Account</button>
+                    </div>
+
+                    <!-- Login Panel -->
+                    <div id="login-box" class="slide-panel active-panel">
+                        <form id="login-form">
+                            <div class="field">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" placeholder="rahul@example.com" required>
+                            </div>
+                            <div class="field">
+                                <label for="password">Password</label>
+                                <input type="password" id="password" placeholder="Enter your password" required>
+                            </div>
+                            <button type="submit" class="pill-btn primary-pill full-btn">Login &rarr;</button>
+                        </form>
+                        <p id="message" class="status-msg"></p>
+                    </div>
+
+                    <!-- Signup Panel -->
+                    <div id="signup-box" class="slide-panel">
+                        <form id="signup-form">
+                            <div class="field">
+                                <label for="signup-name">Full Name</label>
+                                <input type="text" id="signup-name" placeholder="Priya Singh" required>
+                            </div>
+                            <div class="field">
+                                <label for="signup-email">Email Address</label>
+                                <input type="email" id="signup-email" placeholder="priya@example.com" required>
+                            </div>
+                            <div class="field">
+                                <label for="signup-password">Password</label>
+                                <input type="password" id="signup-password" placeholder="Minimum 6 characters" minlength="6" required>
+                            </div>
+                            <button type="submit" class="pill-btn primary-pill full-btn">Create Account &rarr;</button>
+                        </form>
+                        <p id="signup-message" class="status-msg"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Bottom Trust Strip -->
+        <section class="trust-strip" id="features-strip">
+            <p class="trust-eyebrow">TRUSTED TO RUN EVERYDAY BANKING OPERATIONS</p>
+            <div class="trust-items">
+                <span>Instant Transfers</span>
+                <span>Live Balance</span>
+                <span>Cloud Ledger</span>
+                <span>Zero Latency</span>
+                <span>Real-Time History</span>
+                <span>24/7 Access</span>
+            </div>
+        </section>
+    </main>
+</div>
+
+
+<!-- 2. DASHBOARD SECTION (Hidden until login) -->
+<div id="dashboard-section" style="display: none;">
+    <main class="dashboard-wrapper">
+
+        <!-- Account Summary Glass Banner -->
+        <section class="glass-card summary-card">
+            <div class="summary-left">
+                <p class="hero-eyebrow">ACCOUNT OVERVIEW</p>
+                <h2 class="welcome-title">Welcome, <span id="user-name"></span></h2>
+                <p class="account-meta">Account Number: <strong id="account-number">Loading...</strong></p>
+            </div>
+
+            <div class="summary-right">
+                <p class="balance-label">AVAILABLE BALANCE</p>
+                <div class="balance-value">&#8377; <span id="account-balance">0</span></div>
+                <div class="summary-actions">
+                    <button id="create-account-btn" class="pill-btn primary-pill" style="display: none;">Open Bank Account &rarr;</button>
+                    <button id="logout-btn" class="pill-btn glass-pill">Logout</button>
+                </div>
+            </div>
+        </section>
+
+        <p id="dashboard-message" class="status-msg floating-status"></p>
+
+        <!-- Quick Action Buttons -->
+        <section class="glass-card quick-actions-card">
+            <p class="hero-eyebrow">QUICK ACTIONS</p>
+            <div class="quick-actions-row">
+                <button type="button" class="pill-btn primary-pill open-drawer-btn" data-panel="deposit-panel">
+                    + Deposit Money &rarr;
+                </button>
+                <button type="button" class="pill-btn glass-pill open-drawer-btn" data-panel="withdraw-panel">
+                    - Withdraw Money
+                </button>
+                <button type="button" class="pill-btn glass-pill open-drawer-btn" data-panel="transfer-panel">
+                    Transfer Money &rarr;
+                </button>
+            </div>
+        </section>
+
+        <!-- Slide-In Drawer Backdrop & Panel -->
+        <div id="drawer-overlay" class="drawer-overlay"></div>
+        <aside id="action-drawer" class="action-drawer">
+            <div class="drawer-header">
+                <h3 id="drawer-title">Banking Action</h3>
+                <button type="button" id="close-drawer-btn" class="close-drawer-btn">&times;</button>
+            </div>
+
+            <!-- Deposit Panel -->
+            <div id="deposit-panel" class="drawer-panel">
+                <form id="deposit-form">
+                    <div class="field">
+                        <label for="deposit-amount">Deposit Amount (&#8377;)</label>
+                        <input type="number" id="deposit-amount" placeholder="Enter amount" min="1" required>
+                    </div>
+                    <button type="submit" class="pill-btn primary-pill full-btn">Confirm Deposit &rarr;</button>
+                </form>
+            </div>
+
+            <!-- Withdraw Panel -->
+            <div id="withdraw-panel" class="drawer-panel">
+                <form id="withdraw-form">
+                    <div class="field">
+                        <label for="withdraw-amount">Withdraw Amount (&#8377;)</label>
+                        <input type="number" id="withdraw-amount" placeholder="Enter amount" min="1" required>
+                    </div>
+                    <button type="submit" class="pill-btn primary-pill full-btn">Confirm Withdrawal &rarr;</button>
+                </form>
+            </div>
+
+            <!-- Transfer Panel -->
+            <div id="transfer-panel" class="drawer-panel">
+                <form id="transfer-form">
+                    <div class="field">
+                        <label for="transfer-to">Receiver Account Number</label>
+                        <input type="text" id="transfer-to" placeholder="e.g. SB029C2C3F" required>
+                    </div>
+                    <div class="field">
+                        <label for="transfer-amount">Transfer Amount (&#8377;)</label>
+                        <input type="number" id="transfer-amount" placeholder="Enter amount" min="1" required>
+                    </div>
+                    <button type="submit" class="pill-btn primary-pill full-btn">Send Money &rarr;</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Transaction History Glass Table -->
+        <section class="glass-card history-card">
+            <p class="hero-eyebrow">LIVE STATEMENT</p>
+            <h3>Transaction History</h3>
+            <!-- Filter & CSV Download Controls -->
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0 16px;">
+                <select id="tx-filter" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px; cursor: pointer;">
+                    <option value="ALL">All Transactions</option>
+                    <option value="DEPOSIT">Deposits Only</option>
+                    <option value="WITHDRAW">Withdrawals Only</option>
+                    <option value="TRANSFER">Transfers Only</option>
+                </select>
+                <button type="button" id="download-csv-btn" class="pill-btn glass-pill">Download Statement (CSV)</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Amount (&#8377;)</th>
+                        <th>Date &amp; Time</th>
+                    </tr>
+                    </thead>
+                    <tbody id="transaction-list">
+                    <tr>
+                        <td colspan="3">No transactions yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Security Settings / Change Password Card -->
+        <section class="glass-card" style="margin-top: 24px;">
+            <p class="hero-eyebrow">ACCOUNT SECURITY</p>
+            <h3>Change Password</h3>
+            <form id="change-password-form" style="max-width: 420px; margin-top: 14px;">
+                <div class="field">
+                    <label for="current-password">Current Password</label>
+                    <input type="password" id="current-password" placeholder="Enter current password" required>
+                </div>
+                <div class="field">
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" placeholder="Minimum 6 characters" minlength="6" required>
+                </div>
+                <button type="submit" class="pill-btn primary-pill">Update Password</button>
+            </form>
+        </section>
+
+    </main>
+</div>
+<script src="app.js?v=4"></script>
+</body>
+</html>
