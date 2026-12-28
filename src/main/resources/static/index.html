@@ -6,161 +6,396 @@
     <title>SecureBank — Modern Digital Banking</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
-<!-- Top Dark Announcement Bar -->
-<div class="top-banner">
-    <span>SecureBank Digital &middot; Instant deposits, withdrawals &amp; zero-fee transfers &rarr;</span>
-</div>
+<!-- Floating Toast Container -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-<!-- Main Navigation Bar -->
-<header class="navbar">
-    <div class="nav-inner">
-        <div class="brand-logo">
-            <span class="brand-dot"></span>
-            <span class="brand-text">SecureBank</span>
-        </div>
-        <nav class="nav-links">
-            <a href="#login-box">Login</a>
-            <a href="#signup-box">Open Account</a>
-            <a href="#features-strip">Security</a>
-        </nav>
-    </div>
-</header>
+<!-- =========================================================
+     1. AUTH / LANDING SECTION (Split-Screen Fintech Design)
+     ========================================================= -->
+<div id="login-section" class="auth-layout">
 
-<!-- 1. LANDING & AUTH SECTION -->
-<div id="login-section">
-    <main class="hero-wrapper">
-        <div class="hero-grid">
+    <!-- Left Side: Deep Navy Fintech Showcase -->
+    <aside class="auth-hero">
+        <div class="hero-glow hero-glow-1"></div>
+        <div class="hero-glow hero-glow-2"></div>
 
-            <!-- Left Side: Modern Hero Typography -->
-            <div class="hero-left">
-                <h1 class="hero-title">
-                    SecureBank builds modern banking that transforms everyday finance into instant, effortless control.
-                </h1>
-
-                <div class="hero-actions">
-                    <a href="#login-box" class="pill-btn primary-pill">Access your account &rarr;</a>
-                    <a href="#signup-box" class="pill-btn glass-pill">Create account</a>
+        <div class="auth-hero-inner">
+            <!-- Brand Header -->
+            <div class="brand-row">
+                <div class="brand-badge-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
                 </div>
-
-                <p class="hero-eyebrow">
-                    DIGITAL BANKING ACROSS DEPOSITS &middot; WITHDRAWALS &middot; TRANSFERS &middot; STATEMENTS
-                </p>
+                <div>
+                    <div class="brand-name">SecureBank</div>
+                    <div class="brand-sub">DIGITAL BANKING</div>
+                </div>
             </div>
 
-            <!-- Right Side: Frosted Glass Login & Signup Card -->
-            <!-- Right Side: Sliding Auth Card -->
-            <div class="hero-right">
-                <div class="glass-card auth-card">
-                    <div class="auth-tabs">
-                        <button type="button" class="auth-tab active" id="tab-login">Sign In</button>
-                        <button type="button" class="auth-tab" id="tab-signup">Create Account</button>
-                    </div>
+            <!-- Security Pill -->
+            <div class="security-pill">
+                <span class="pulse-dot"></span>
+                Bank-grade JWT &amp; BCrypt Security
+            </div>
 
-                    <!-- Login Panel -->
-                    <div id="login-box" class="slide-panel active-panel">
-                        <form id="login-form">
-                            <div class="field">
-                                <label for="email">Email Address</label>
-                                <input type="email" id="email" placeholder="rahul@example.com" required>
-                            </div>
-                            <div class="field">
-                                <label for="password">Password</label>
-                                <input type="password" id="password" placeholder="Enter your password" required>
-                            </div>
-                            <button type="submit" class="pill-btn primary-pill full-btn">Login &rarr;</button>
-                        </form>
-                        <p id="message" class="status-msg"></p>
-                    </div>
+            <!-- Headline -->
+            <h1 class="auth-headline">
+                Banking that puts your security first.
+            </h1>
+            <p class="auth-subcopy">
+                Move money in seconds, track every rupee in real time, and control your digital account from one fast, modern portal.
+            </p>
 
-                    <!-- Signup Panel -->
-                    <div id="signup-box" class="slide-panel">
-                        <form id="signup-form">
-                            <div class="field">
-                                <label for="signup-name">Full Name</label>
-                                <input type="text" id="signup-name" placeholder="Priya Singh" required>
-                            </div>
-                            <div class="field">
-                                <label for="signup-email">Email Address</label>
-                                <input type="email" id="signup-email" placeholder="priya@example.com" required>
-                            </div>
-                            <div class="field">
-                                <label for="signup-password">Password</label>
-                                <input type="password" id="signup-password" placeholder="Minimum 6 characters" minlength="6" required>
-                            </div>
-                            <button type="submit" class="pill-btn primary-pill full-btn">Create Account &rarr;</button>
-                        </form>
-                        <p id="signup-message" class="status-msg"></p>
+            <!-- 3D Glassmorphism Virtual Debit Card Preview -->
+            <div class="virtual-card preview-card">
+                <div class="vc-top">
+                    <div class="vc-chip">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="vc-wireless">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M8.5 14.5A3.5 3.5 0 0 1 8.5 9.5"/>
+                            <path d="M12 17a7 7 0 0 1 0-10"/>
+                            <path d="M15.5 19.5a10.5 10.5 0 0 1 0-15"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="vc-label">SECUREBANK PLATINUM VIRTUAL</div>
+                <div class="vc-number">4532 &nbsp;&bull;&bull;&bull;&bull; &nbsp;&bull;&bull;&bull;&bull; &nbsp;8921</div>
+                <div class="vc-bottom">
+                    <div>
+                        <span class="vc-meta-label">INSTANT TRANSFERS</span>
+                        <div class="vc-meta-val">Zero-Fee Cloud Ledger</div>
+                    </div>
+                    <div class="vc-network">
+                        <span class="net-circle c1"></span>
+                        <span class="net-circle c2"></span>
                     </div>
                 </div>
             </div>
+
+            <!-- Feature Highlights -->
+            <ul class="hero-feature-list">
+                <li>
+                    <span class="feat-icon">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    JWT-authenticated sessions with BCrypt password hashing
+                </li>
+                <li>
+                    <span class="feat-icon">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </span>
+                    Instant deposits, withdrawals &amp; account-to-account transfers
+                </li>
+                <li>
+                    <span class="feat-icon">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    Live digital passbook with filters &amp; one-click CSV export
+                </li>
+            </ul>
         </div>
-        <!-- Bottom Trust Strip -->
-        <section class="trust-strip" id="features-strip">
-            <p class="trust-eyebrow">TRUSTED TO RUN EVERYDAY BANKING OPERATIONS</p>
-            <div class="trust-items">
-                <span>Instant Transfers</span>
-                <span>Live Balance</span>
-                <span>Cloud Ledger</span>
-                <span>Zero Latency</span>
-                <span>Real-Time History</span>
-                <span>24/7 Access</span>
+    </aside>
+
+    <!-- Right Side: Crisp Auth Panel -->
+    <main class="auth-panel">
+        <div class="auth-box">
+            <div class="auth-box-header">
+                <p class="eyebrow-tag" id="auth-eyebrow">WELCOME BACK</p>
+                <h2 class="auth-box-title" id="auth-heading">Access your account</h2>
+                <p class="auth-box-desc" id="auth-subtext">Sign in or open a new SecureBank account in seconds.</p>
             </div>
-        </section>
+
+            <!-- Segmented Tabs (Hidden during Forgot Password) -->
+            <div class="segmented-tabs" id="auth-tabs-wrap">
+                <button type="button" class="seg-tab active" id="tab-login">Login</button>
+                <button type="button" class="seg-tab" id="tab-signup">Create New Account</button>
+            </div>
+
+            <!-- 1A. LOGIN PANEL -->
+            <div id="login-box" class="slide-panel active-panel">
+                <form id="login-form" novalidate>
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+
+                    <div class="field">
+                        <div class="label-row">
+                            <label for="password">Password</label>
+                            <button type="button" class="text-link-btn" id="open-forgot-btn">Forgot password?</button>
+                        </div>
+                        <div class="pw-wrap">
+                            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="password" aria-label="Show password"></button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-btn" id="login-submit-btn">
+                        <span class="btn-label">Sign in &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
+                </form>
+                <p id="message" class="status-msg"></p>
+            </div>
+
+            <!-- 1B. SIGNUP PANEL -->
+            <div id="signup-box" class="slide-panel">
+                <form id="signup-form" novalidate>
+                    <div class="field">
+                        <label for="signup-name">Full name</label>
+                        <input type="text" id="signup-name" placeholder="e.g. Rahul Sharma" autocomplete="name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="signup-email">Email address</label>
+                        <input type="email" id="signup-email" placeholder="rahul@example.com" autocomplete="email" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="signup-password">Create password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="signup-password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="signup-password" aria-label="Show password"></button>
+                        </div>
+                        <div class="strength-meter">
+                            <div class="strength-track"><div class="strength-fill" id="signup-strength-bar"></div></div>
+                            <span class="strength-label" id="signup-strength-text">Enter at least 6 characters</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-btn" id="signup-submit-btn">
+                        <span class="btn-label">Create Account &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
+                </form>
+                <p id="signup-message" class="status-msg"></p>
+            </div>
+
+            <!-- 1C. FORGOT PASSWORD PANEL (Email + Account Number Verification) -->
+            <div id="forgot-box" class="slide-panel">
+                <form id="forgot-form" novalidate>
+                    <div class="info-callout">
+                        Verify your registered <strong>Email</strong> and <strong>Account Number</strong> to instantly reset your password.
+                    </div>
+
+                    <div class="field">
+                        <label for="forgot-email">Registered email address</label>
+                        <input type="email" id="forgot-email" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="forgot-account">Account number</label>
+                        <input type="text" id="forgot-account" placeholder="e.g. SB029C2C3F" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="forgot-new-password">New password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="forgot-new-password" placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="forgot-new-password" aria-label="Show password"></button>
+                        </div>
+                        <div class="strength-meter">
+                            <div class="strength-track"><div class="strength-fill" id="forgot-strength-bar"></div></div>
+                            <span class="strength-label" id="forgot-strength-text">Enter at least 6 characters</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-btn" id="forgot-submit-btn">
+                        <span class="btn-label">Reset Password &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
+
+                    <button type="button" class="btn-ghost full-btn" id="back-to-login-btn" style="margin-top: 10px;">
+                        &larr; Back to Login
+                    </button>
+                </form>
+                <p id="forgot-message" class="status-msg"></p>
+            </div>
+
+            <div class="auth-footer-note">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Protected by JWT authentication and BCrypt password encryption.
+            </div>
+        </div>
     </main>
 </div>
 
-
-<!-- 2. DASHBOARD SECTION (Hidden until login) -->
+<!-- =========================================================
+     2. DASHBOARD SECTION (Hidden until login)
+     ========================================================= -->
 <div id="dashboard-section" style="display: none;">
-    <main class="dashboard-wrapper">
 
-        <!-- Account Summary Glass Banner -->
-        <section class="glass-card summary-card">
-            <div class="summary-left">
-                <p class="hero-eyebrow">ACCOUNT OVERVIEW</p>
-                <h2 class="welcome-title">Welcome, <span id="user-name"></span></h2>
-                <p class="account-meta">Account Number: <strong id="account-number">Loading...</strong></p>
+    <!-- Top Fintech Navigation Bar -->
+    <header class="dash-nav">
+        <div class="dash-nav-inner">
+            <div class="dash-brand">
+                <div class="brand-badge-icon small">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
+                <span class="dash-brand-name">SecureBank</span>
+                <span class="jwt-badge"><span class="pulse-dot"></span>JWT Secured</span>
             </div>
 
-            <div class="summary-right">
-                <p class="balance-label">AVAILABLE BALANCE</p>
-                <div class="balance-value">&#8377; <span id="account-balance">0</span></div>
-                <div class="summary-actions">
-                    <button id="create-account-btn" class="pill-btn primary-pill" style="display: none;">Open Bank Account &rarr;</button>
-                    <button id="logout-btn" class="pill-btn glass-pill">Logout</button>
+            <div class="dash-nav-right">
+                <div class="user-chip">
+                    <span class="user-avatar" id="nav-user-initials">SB</span>
+                    <span class="user-chip-name" id="nav-user-name">User</span>
+                </div>
+                <button id="logout-btn" class="btn-outline-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-wrapper">
+
+        <!-- Top Overview Grid: Balance Summary + Live 3D Card -->
+        <section class="overview-grid">
+
+            <!-- Balance & Account Card -->
+            <div class="card balance-panel">
+                <div class="balance-header-row">
+                    <div>
+                        <p class="eyebrow-tag">ACCOUNT OVERVIEW</p>
+                        <h2 class="welcome-title">Welcome, <span id="user-name"></span></h2>
+                    </div>
+                    <button id="create-account-btn" class="btn-primary" style="display: none;">
+                        + Open Bank Account
+                    </button>
+                </div>
+
+                <div class="account-id-bar">
+                    <span class="acc-bar-label">Account Number</span>
+                    <div class="acc-bar-value-wrap">
+                        <strong id="account-number">Loading...</strong>
+                        <button type="button" id="copy-account-btn" class="icon-pill-btn" title="Copy account number">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="balance-display-block">
+                    <div class="balance-label-row">
+                        <span class="balance-label">AVAILABLE BALANCE</span>
+                        <button type="button" id="toggle-balance-btn" class="icon-pill-btn" title="Hide or show balance">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span id="toggle-balance-label">Hide</span>
+                        </button>
+                    </div>
+                    <div class="balance-amount-row">
+                        <span class="currency-sym">&#8377;</span>
+                        <span id="account-balance" class="balance-digits">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Mini Live Metrics Strip -->
+                <div class="mini-stats-row">
+                    <div class="mini-stat">
+                        <span class="mini-stat-label">Total Credits</span>
+                        <span class="mini-stat-val credit" id="stat-credits">&#8377;0.00</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-stat-label">Total Debits</span>
+                        <span class="mini-stat-val debit" id="stat-debits">&#8377;0.00</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-stat-label">Transactions</span>
+                        <span class="mini-stat-val" id="stat-count">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Personal 3D Virtual Bank Card -->
+            <div class="virtual-card live-card">
+                <div class="vc-top">
+                    <div class="vc-chip">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <span class="vc-status-pill">ACTIVE</span>
+                </div>
+                <div class="vc-label">SECUREBANK DIGITAL ACCOUNT</div>
+                <div class="vc-number" id="card-account-number">---- ---- ----</div>
+                <div class="vc-bottom">
+                    <div>
+                        <span class="vc-meta-label">CARD HOLDER</span>
+                        <div class="vc-meta-val" id="card-holder-name">ACCOUNT HOLDER</div>
+                    </div>
+                    <div class="vc-network">
+                        <span class="net-circle c1"></span>
+                        <span class="net-circle c2"></span>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <p id="dashboard-message" class="status-msg floating-status"></p>
+        <!-- Quick Actions Row -->
+        <section class="quick-actions-grid">
+            <button type="button" class="action-tile open-drawer-btn" data-panel="deposit-panel">
+                <div class="action-icon deposit-ic">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                </div>
+                <div class="action-text">
+                    <strong>Deposit Money</strong>
+                    <span>Add instant funds</span>
+                </div>
+                <span class="action-arrow">&rarr;</span>
+            </button>
 
-        <!-- Quick Action Buttons -->
-        <section class="glass-card quick-actions-card">
-            <p class="hero-eyebrow">QUICK ACTIONS</p>
-            <div class="quick-actions-row">
-                <button type="button" class="pill-btn primary-pill open-drawer-btn" data-panel="deposit-panel">
-                    + Deposit Money &rarr;
-                </button>
-                <button type="button" class="pill-btn glass-pill open-drawer-btn" data-panel="withdraw-panel">
-                    - Withdraw Money
-                </button>
-                <button type="button" class="pill-btn glass-pill open-drawer-btn" data-panel="transfer-panel">
-                    Transfer Money &rarr;
-                </button>
-            </div>
+            <button type="button" class="action-tile open-drawer-btn" data-panel="withdraw-panel">
+                <div class="action-icon withdraw-ic">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </div>
+                <div class="action-text">
+                    <strong>Withdraw Money</strong>
+                    <span>Cash out balance</span>
+                </div>
+                <span class="action-arrow">&rarr;</span>
+            </button>
+
+            <button type="button" class="action-tile open-drawer-btn" data-panel="transfer-panel">
+                <div class="action-icon transfer-ic">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </div>
+                <div class="action-text">
+                    <strong>Transfer Money</strong>
+                    <span>Send to any account</span>
+                </div>
+                <span class="action-arrow">&rarr;</span>
+            </button>
+
+            <button type="button" class="action-tile" id="scroll-security-btn">
+                <div class="action-icon security-ic">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div class="action-text">
+                    <strong>Security Settings</strong>
+                    <span>Update password</span>
+                </div>
+                <span class="action-arrow">&rarr;</span>
+            </button>
         </section>
 
-        <!-- Slide-In Drawer Backdrop & Panel -->
+        <!-- Slide-In Banking Drawer -->
         <div id="drawer-overlay" class="drawer-overlay"></div>
         <aside id="action-drawer" class="action-drawer">
             <div class="drawer-header">
-                <h3 id="drawer-title">Banking Action</h3>
-                <button type="button" id="close-drawer-btn" class="close-drawer-btn">&times;</button>
+                <div>
+                    <p class="eyebrow-tag">INSTANT TRANSACTION</p>
+                    <h3 id="drawer-title">Banking Action</h3>
+                </div>
+                <button type="button" id="close-drawer-btn" class="close-drawer-btn" aria-label="Close drawer">&times;</button>
             </div>
 
             <!-- Deposit Panel -->
@@ -168,9 +403,18 @@
                 <form id="deposit-form">
                     <div class="field">
                         <label for="deposit-amount">Deposit Amount (&#8377;)</label>
-                        <input type="number" id="deposit-amount" placeholder="Enter amount" min="1" required>
+                        <input type="number" id="deposit-amount" placeholder="Enter amount" min="1" step="any" required>
                     </div>
-                    <button type="submit" class="pill-btn primary-pill full-btn">Confirm Deposit &rarr;</button>
+                    <div class="amount-chips">
+                        <button type="button" class="amount-chip" data-target="deposit-amount" data-value="500">+&#8377;500</button>
+                        <button type="button" class="amount-chip" data-target="deposit-amount" data-value="1000">+&#8377;1,000</button>
+                        <button type="button" class="amount-chip" data-target="deposit-amount" data-value="5000">+&#8377;5,000</button>
+                        <button type="button" class="amount-chip" data-target="deposit-amount" data-value="10000">+&#8377;10,000</button>
+                    </div>
+                    <button type="submit" class="btn-primary full-btn">
+                        <span class="btn-label">Confirm Deposit &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
                 </form>
             </div>
 
@@ -179,9 +423,18 @@
                 <form id="withdraw-form">
                     <div class="field">
                         <label for="withdraw-amount">Withdraw Amount (&#8377;)</label>
-                        <input type="number" id="withdraw-amount" placeholder="Enter amount" min="1" required>
+                        <input type="number" id="withdraw-amount" placeholder="Enter amount" min="1" step="any" required>
                     </div>
-                    <button type="submit" class="pill-btn primary-pill full-btn">Confirm Withdrawal &rarr;</button>
+                    <div class="amount-chips">
+                        <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="500">+&#8377;500</button>
+                        <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="1000">+&#8377;1,000</button>
+                        <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="2000">+&#8377;2,000</button>
+                        <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="5000">+&#8377;5,000</button>
+                    </div>
+                    <button type="submit" class="btn-primary full-btn">
+                        <span class="btn-label">Confirm Withdrawal &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
                 </form>
             </div>
 
@@ -194,64 +447,108 @@
                     </div>
                     <div class="field">
                         <label for="transfer-amount">Transfer Amount (&#8377;)</label>
-                        <input type="number" id="transfer-amount" placeholder="Enter amount" min="1" required>
+                        <input type="number" id="transfer-amount" placeholder="Enter amount" min="1" step="any" required>
                     </div>
-                    <button type="submit" class="pill-btn primary-pill full-btn">Send Money &rarr;</button>
+                    <div class="amount-chips">
+                        <button type="button" class="amount-chip" data-target="transfer-amount" data-value="500">+&#8377;500</button>
+                        <button type="button" class="amount-chip" data-target="transfer-amount" data-value="1000">+&#8377;1,000</button>
+                        <button type="button" class="amount-chip" data-target="transfer-amount" data-value="2500">+&#8377;2,500</button>
+                        <button type="button" class="amount-chip" data-target="transfer-amount" data-value="5000">+&#8377;5,000</button>
+                    </div>
+                    <button type="submit" class="btn-primary full-btn">
+                        <span class="btn-label">Send Money &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
                 </form>
             </div>
         </aside>
 
-        <!-- Transaction History Glass Table -->
-        <section class="glass-card history-card">
-            <p class="hero-eyebrow">LIVE STATEMENT</p>
-            <h3>Transaction History</h3>
-            <!-- Filter & CSV Download Controls -->
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0 16px;">
-                <select id="tx-filter" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px; cursor: pointer;">
-                    <option value="ALL">All Transactions</option>
-                    <option value="DEPOSIT">Deposits Only</option>
-                    <option value="WITHDRAW">Withdrawals Only</option>
-                    <option value="TRANSFER">Transfers Only</option>
-                </select>
-                <button type="button" id="download-csv-btn" class="pill-btn glass-pill">Download Statement (CSV)</button>
+        <!-- Transaction History Passbook -->
+        <section class="card history-card">
+            <div class="section-head-row">
+                <div>
+                    <p class="eyebrow-tag">LIVE PASSBOOK</p>
+                    <h3 class="section-title">Transaction History</h3>
+                </div>
+
+                <div class="history-controls">
+                    <input type="search" id="tx-search" class="control-input" placeholder="Search amount or type...">
+                    <select id="tx-filter" class="control-select">
+                        <option value="ALL">All Transactions</option>
+                        <option value="DEPOSIT">Deposits Only</option>
+                        <option value="WITHDRAW">Withdrawals Only</option>
+                        <option value="TRANSFER">Transfers Only</option>
+                    </select>
+                    <button type="button" id="download-csv-btn" class="btn-outline-sm">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export CSV
+                    </button>
+                </div>
             </div>
+
             <div class="table-wrap">
                 <table>
                     <thead>
                     <tr>
-                        <th>Type</th>
+                        <th>Transaction Type</th>
                         <th>Amount (&#8377;)</th>
                         <th>Date &amp; Time</th>
                     </tr>
                     </thead>
                     <tbody id="transaction-list">
                     <tr>
-                        <td colspan="3">No transactions yet.</td>
+                        <td colspan="3" class="empty-row">No transactions yet.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <!-- Security Settings / Change Password Card -->
-        <section class="glass-card" style="margin-top: 24px;">
-            <p class="hero-eyebrow">ACCOUNT SECURITY</p>
-            <h3>Change Password</h3>
-            <form id="change-password-form" style="max-width: 420px; margin-top: 14px;">
-                <div class="field">
-                    <label for="current-password">Current Password</label>
-                    <input type="password" id="current-password" placeholder="Enter current password" required>
+        <!-- Account Security / Change Password Card -->
+        <section class="card security-card" id="security-card">
+            <div class="security-card-grid">
+                <div class="security-info-col">
+                    <p class="eyebrow-tag">ACCOUNT SECURITY</p>
+                    <h3 class="section-title">Change Password</h3>
+                    <p class="section-desc">
+                        Keep your SecureBank account protected by using a strong, unique password with letters, numbers, and symbols.
+                    </p>
+                    <div class="security-tips-box">
+                        <div class="tip-item">&check; Encrypted with BCrypt hashing</div>
+                        <div class="tip-item">&check; Protected by active JWT Bearer token</div>
+                    </div>
                 </div>
-                <div class="field">
-                    <label for="new-password">New Password</label>
-                    <input type="password" id="new-password" placeholder="Minimum 6 characters" minlength="6" required>
-                </div>
-                <button type="submit" class="pill-btn primary-pill">Update Password</button>
-            </form>
+
+                <form id="change-password-form" class="security-form-col" novalidate>
+                    <div class="field">
+                        <label for="current-password">Current Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="current-password" placeholder="Enter current password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="current-password" aria-label="Show password"></button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="new-password">New Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="new-password" placeholder="Minimum 6 characters" minlength="6" required>
+                            <button type="button" class="pw-toggle-btn" data-target="new-password" aria-label="Show password"></button>
+                        </div>
+                        <div class="strength-meter">
+                            <div class="strength-track"><div class="strength-fill" id="change-strength-bar"></div></div>
+                            <span class="strength-label" id="change-strength-text">Enter at least 6 characters</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="change-pw-submit-btn">
+                        <span class="btn-label">Update Password</span>
+                        <span class="btn-spinner"></span>
+                    </button>
+                </form>
+            </div>
         </section>
 
     </main>
 </div>
-<script src="app.js?v=4"></script>
+
+<script src="app.js?v=5"></script>
 </body>
 </html>

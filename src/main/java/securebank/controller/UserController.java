@@ -4,12 +4,15 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import securebank.model.Account;
 import securebank.model.User;
+import securebank.repository.AccountRepository;
 import securebank.repository.UserRepository;
-import java.util.Optional;
-import java.util.Map;
 import securebank.security.JwtUtil;
+
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/users")
@@ -17,14 +20,18 @@ public class UserController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AccountRepository accountRepository;
+
     @Autowired
     private JwtUtil jwtUtil;
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     // 1. Signup API
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody User user) {
-        // Validate required user inputs
         if (user.getFullName() == null || user.getFullName().trim().isEmpty()) {
             return ResponseEntity.badRequest().body("Full name is required!");
         }
@@ -38,7 +45,6 @@ public class UserController {
         if (existingUser.isPresent()) {
             return ResponseEntity.badRequest().body("Email is already registered!");
         }
-        // Encrypt password before saving to database
         String encryptedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(encryptedPassword);
         User savedUser = userRepository.save(user);
@@ -56,12 +62,10 @@ public class UserController {
 
         User user = userOptional.get();
 
-        // Verify raw password against stored BCrypt hash
         if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
             return ResponseEntity.status(401).body("Invalid password!");
         }
 
-        // Generate JWT token and return with user info
         String token = jwtUtil.generateToken(user.getId(), user.getEmail());
 
         Map<String, Object> response = new HashMap<>();
@@ -72,7 +76,8 @@ public class UserController {
 
         return ResponseEntity.ok(response);
     }
-    // 3. Change Password API
+
+    // 3. Change Password API (Logged-in users ke liye)
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(@RequestBody Map<String, String> request) {
         String email = request.get("email");
@@ -96,15 +101,49 @@ public class UserController {
 
         User user = userOptional.get();
 
-        // Verify current password against stored BCrypt hash
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             return ResponseEntity.status(401).body("Current password is incorrect!");
         }
 
-        // Encrypt and save new password
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 
         return ResponseEntity.ok("Password updated successfully!");
+    }
+
+    // 4. Forgot Password API (Email + Account Number verification)
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        String accountNumber = request.get("accountNumber");
+        String newPassword = request.get("newPassword");
+
+        if (email == null || email.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Email is required!");
+        }
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Account number is required!");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            return ResponseEntity.badRequest().body("New password must be at least 6 characters long!");
+        }
+
+        Optional<User> userOptional = userRepository.findByEmail(email.trim());
+        if (userOptional.isEmpty()) {
+            return ResponseEntity.status(401).body("Invalid email or account number!");
+        }
+
+        User user = userOptional.get();
+        Optional<Account> accountOptional = accountRepository.findByUserId(user.getId());
+
+        if (accountOptional.isEmpty() ||
+                !accountOptional.get().getAccountNumber().equalsIgnoreCase(accountNumber.trim())) {
+            return ResponseEntity.status(401).body("Invalid email or account number!");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        return ResponseEntity.ok("Password reset successfully! You can now log in.");
     }
 }
