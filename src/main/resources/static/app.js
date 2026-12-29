@@ -24,6 +24,8 @@ const forgotMessage = document.getElementById("forgot-message");
 const userNameEl = document.getElementById("user-name");
 const navUserNameEl = document.getElementById("nav-user-name");
 const navUserInitialsEl = document.getElementById("nav-user-initials");
+const dropdownUserNameEl = document.getElementById("dropdown-user-name");
+const dropdownUserEmailEl = document.getElementById("dropdown-user-email");
 const cardHolderNameEl = document.getElementById("card-holder-name");
 const accountNumberEl = document.getElementById("account-number");
 const cardAccountNumberEl = document.getElementById("card-account-number");
@@ -34,6 +36,10 @@ const copyAccountBtn = document.getElementById("copy-account-btn");
 const toggleBalanceBtn = document.getElementById("toggle-balance-btn");
 const toggleBalanceLabel = document.getElementById("toggle-balance-label");
 
+const profileMenuWrap = document.getElementById("profile-menu-wrap");
+const profileMenuBtn = document.getElementById("profile-menu-btn");
+const menuChangePasswordBtn = document.getElementById("menu-change-password-btn");
+
 const statCreditsEl = document.getElementById("stat-credits");
 const statDebitsEl = document.getElementById("stat-debits");
 const statCountEl = document.getElementById("stat-count");
@@ -41,6 +47,7 @@ const statCountEl = document.getElementById("stat-count");
 const depositForm = document.getElementById("deposit-form");
 const withdrawForm = document.getElementById("withdraw-form");
 const transferForm = document.getElementById("transfer-form");
+const changePasswordForm = document.getElementById("change-password-form");
 const transactionListEl = document.getElementById("transaction-list");
 
 let currentUserId = null;
@@ -50,7 +57,7 @@ let isBalanceHidden = false;
 let allTransactions = [];
 
 // =========================================================
-// UI HELPERS: Toast, Loading Button, Currency, Eye Toggle, Password Strength
+// UI HELPERS: Toast, Loading, Currency, Eye Toggle, Strength & Resets
 // =========================================================
 function showToast(text, isSuccess = true) {
     const container = document.getElementById("toast-container");
@@ -126,6 +133,39 @@ document.querySelectorAll(".pw-toggle-btn").forEach(function (btn) {
     });
 });
 
+function resetPasswordVisibility(inputIds) {
+    inputIds.forEach(function (id) {
+        const input = document.getElementById(id);
+        if (input) input.type = "password";
+        const btn = document.querySelector('.pw-toggle-btn[data-target="' + id + '"]');
+        if (btn) btn.innerHTML = EYE_OPEN_SVG;
+    });
+}
+
+function resetStrengthMeter(barId, textId) {
+    const bar = document.getElementById(barId);
+    const label = document.getElementById(textId);
+    if (bar) {
+        bar.style.width = "0%";
+        bar.style.background = "transparent";
+    }
+    if (label) {
+        label.textContent = "Enter at least 6 characters";
+        label.style.color = "#64748b";
+    }
+}
+
+// Fully clear Change Password inputs, eye toggles & strength meter
+function resetChangePasswordForm() {
+    if (changePasswordForm) changePasswordForm.reset();
+    const curPw = document.getElementById("current-password");
+    const newPw = document.getElementById("new-password");
+    if (curPw) curPw.value = "";
+    if (newPw) newPw.value = "";
+    resetPasswordVisibility(["current-password", "new-password"]);
+    resetStrengthMeter("change-strength-bar", "change-strength-text");
+}
+
 // Live Password Strength Meter
 function bindPasswordStrength(inputId, barId, textId) {
     const input = document.getElementById(inputId);
@@ -136,9 +176,7 @@ function bindPasswordStrength(inputId, barId, textId) {
     input.addEventListener("input", function () {
         const val = input.value;
         if (!val) {
-            bar.style.width = "0%";
-            label.textContent = "Enter at least 6 characters";
-            label.style.color = "#64748b";
+            resetStrengthMeter(barId, textId);
             return;
         }
 
@@ -173,12 +211,51 @@ bindPasswordStrength("forgot-new-password", "forgot-strength-bar", "forgot-stren
 bindPasswordStrength("new-password", "change-strength-bar", "change-strength-text");
 
 // =========================================================
+// PROFILE DROPDOWN MENU
+// =========================================================
+function closeProfileMenu() {
+    if (!profileMenuWrap) return;
+    profileMenuWrap.classList.remove("open");
+    if (profileMenuBtn) profileMenuBtn.setAttribute("aria-expanded", "false");
+}
+
+if (profileMenuBtn && profileMenuWrap) {
+    profileMenuBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const isOpen = profileMenuWrap.classList.toggle("open");
+        profileMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!profileMenuWrap.contains(event.target)) {
+            closeProfileMenu();
+        }
+    });
+}
+
+if (menuChangePasswordBtn) {
+    menuChangePasswordBtn.addEventListener("click", function () {
+        closeProfileMenu();
+        openDrawer("change-password-panel");
+    });
+}
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeProfileMenu();
+        closeDrawer();
+    }
+});
+
+// =========================================================
 // JWT SESSION HELPERS
 // =========================================================
 function populateUserUI(user) {
     userNameEl.textContent = user.fullName;
     if (navUserNameEl) navUserNameEl.textContent = user.fullName;
     if (navUserInitialsEl) navUserInitialsEl.textContent = getInitials(user.fullName);
+    if (dropdownUserNameEl) dropdownUserNameEl.textContent = user.fullName;
+    if (dropdownUserEmailEl) dropdownUserEmailEl.textContent = user.email || "";
     if (cardHolderNameEl) cardHolderNameEl.textContent = user.fullName.toUpperCase();
 }
 
@@ -186,13 +263,33 @@ function clearSessionAndShowLogin(noticeText) {
     currentUserId = null;
     currentAccountNumber = null;
     currentBalanceValue = 0;
+    isBalanceHidden = false;
     allTransactions = [];
     localStorage.removeItem("secureBankUser");
     localStorage.removeItem("secureBankToken");
+
+    closeProfileMenu();
     closeDrawer();
+
+    // Clear all forms, password fields, strength meters & search filters
+    loginForm.reset();
+    signupForm.reset();
+    forgotForm.reset();
+    depositForm.reset();
+    withdrawForm.reset();
+    transferForm.reset();
+    resetChangePasswordForm();
+    resetPasswordVisibility(["password", "signup-password", "forgot-new-password"]);
+    resetStrengthMeter("signup-strength-bar", "signup-strength-text");
+    resetStrengthMeter("forgot-strength-bar", "forgot-strength-text");
+
+    const txSearch = document.getElementById("tx-search");
+    const txFilter = document.getElementById("tx-filter");
+    if (txSearch) txSearch.value = "";
+    if (txFilter) txFilter.value = "ALL";
+
     dashboardSection.style.display = "none";
     loginSection.style.display = "grid";
-    loginForm.reset();
     showAuthPanel("login");
 
     if (noticeText) {
@@ -306,6 +403,7 @@ signupForm.addEventListener("submit", async function (event) {
 
         if (response.ok) {
             signupForm.reset();
+            resetStrengthMeter("signup-strength-bar", "signup-strength-text");
             showToast("Account created! You can now sign in.", true);
             showAuthPanel("login");
             document.getElementById("email").value = email;
@@ -357,6 +455,11 @@ loginForm.addEventListener("submit", async function (event) {
             localStorage.setItem("secureBankUser", JSON.stringify(userObj));
             localStorage.setItem("secureBankToken", data.token);
 
+            // Ensure dashboard forms start completely clean for this session
+            resetChangePasswordForm();
+            closeProfileMenu();
+            closeDrawer();
+
             loginSection.style.display = "none";
             dashboardSection.style.display = "block";
             populateUserUI(userObj);
@@ -405,6 +508,7 @@ forgotForm.addEventListener("submit", async function (event) {
         const resultText = await response.text();
         if (response.ok) {
             forgotForm.reset();
+            resetStrengthMeter("forgot-strength-bar", "forgot-strength-text");
             showToast(resultText, true);
             showAuthPanel("login");
             document.getElementById("email").value = email;
@@ -592,14 +696,6 @@ if (toggleBalanceBtn) {
     });
 }
 
-const scrollSecurityBtn = document.getElementById("scroll-security-btn");
-if (scrollSecurityBtn) {
-    scrollSecurityBtn.addEventListener("click", function () {
-        const secCard = document.getElementById("security-card");
-        if (secCard) secCard.scrollIntoView({ behavior: "smooth" });
-    });
-}
-
 createAccountBtn.addEventListener("click", async function () {
     const response = await authFetch("/api/accounts/create/" + currentUserId, {
         method: "POST"
@@ -732,6 +828,7 @@ transferForm.addEventListener("submit", async function (event) {
 // =========================================================
 const drawerOverlay = document.getElementById("drawer-overlay");
 const actionDrawer = document.getElementById("action-drawer");
+const drawerEyebrow = document.getElementById("drawer-eyebrow");
 const drawerTitle = document.getElementById("drawer-title");
 const closeDrawerBtn = document.getElementById("close-drawer-btn");
 const drawerPanels = document.querySelectorAll(".drawer-panel");
@@ -739,13 +836,21 @@ const drawerPanels = document.querySelectorAll(".drawer-panel");
 const drawerTitles = {
     "deposit-panel": "Deposit Money",
     "withdraw-panel": "Withdraw Money",
-    "transfer-panel": "Transfer Money"
+    "transfer-panel": "Transfer Money",
+    "change-password-panel": "Change Password"
 };
 
 function openDrawer(panelId) {
     drawerPanels.forEach(function (panel) {
         panel.classList.remove("active-drawer-panel");
     });
+
+    if (panelId === "change-password-panel") {
+        resetChangePasswordForm();
+        if (drawerEyebrow) drawerEyebrow.textContent = "ACCOUNT SECURITY";
+    } else {
+        if (drawerEyebrow) drawerEyebrow.textContent = "INSTANT TRANSACTION";
+    }
 
     const targetPanel = document.getElementById(panelId);
     if (targetPanel) {
@@ -760,6 +865,7 @@ function openDrawer(panelId) {
 function closeDrawer() {
     drawerOverlay.classList.remove("open");
     actionDrawer.classList.remove("open");
+    resetChangePasswordForm();
 }
 
 document.querySelectorAll(".open-drawer-btn").forEach(function (btn) {
@@ -779,7 +885,6 @@ logoutBtn.addEventListener("click", function () {
 // =========================================================
 // 8. CHANGE PASSWORD
 // =========================================================
-const changePasswordForm = document.getElementById("change-password-form");
 if (changePasswordForm) {
     changePasswordForm.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -815,7 +920,8 @@ if (changePasswordForm) {
             const resultText = await response.text();
             if (response.ok) {
                 showToast(resultText, true);
-                changePasswordForm.reset();
+                resetChangePasswordForm();
+                closeDrawer();
             } else {
                 showToast(resultText, false);
             }
@@ -833,6 +939,7 @@ const savedToken = localStorage.getItem("secureBankToken");
 if (savedUser && savedToken) {
     const user = JSON.parse(savedUser);
     currentUserId = user.id;
+    resetChangePasswordForm();
     loginSection.style.display = "none";
     dashboardSection.style.display = "block";
     populateUserUI(user);

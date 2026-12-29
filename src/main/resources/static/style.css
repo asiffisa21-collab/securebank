@@ -1353,3 +1353,118 @@ tbody tr:hover td {
         min-width: 140px;
     }
 }
+
+/* =========================================================
+   PROFILE DROPDOWN MENU (Change Password + Logout inside)
+   ========================================================= */
+.profile-menu-wrap {
+    position: relative;
+}
+
+.profile-trigger {
+    border: 1.5px solid var(--slate-200);
+    background: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 4px 12px 4px 5px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.profile-trigger:hover,
+.profile-menu-wrap.open .profile-trigger {
+    border-color: var(--blue-500);
+    background: var(--slate-50);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+}
+
+.profile-chevron {
+    color: var(--slate-500);
+    transition: transform 0.2s ease;
+}
+
+.profile-menu-wrap.open .profile-chevron {
+    transform: rotate(180deg);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 240px;
+    background: #ffffff;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    z-index: 60;
+}
+
+.profile-menu-wrap.open .profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.profile-dropdown-header {
+    padding: 10px 12px;
+}
+
+.pd-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pd-email {
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-dropdown-divider {
+    height: 1px;
+    background: var(--slate-100);
+    margin: 6px 0;
+}
+
+.pd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--slate-700);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pd-item:hover {
+    background: var(--slate-100);
+    color: var(--slate-900);
+}
+
+.pd-item.pd-logout {
+    color: var(--red-600);
+}
+
+.pd-item.pd-logout:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
