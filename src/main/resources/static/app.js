@@ -437,8 +437,8 @@ function clearSessionAndShowLogin(noticeText) {
     currentUserIsSenior = false;
     isBalanceHidden = false;
     allTransactions = [];
-    localStorage.removeItem("secureBankUser");
-    localStorage.removeItem("secureBankToken");
+    sessionStorage.removeItem("secureBankUser");
+    sessionStorage.removeItem("secureBankToken");
 
     closeProfileMenu();
     closeDrawer();
@@ -477,7 +477,7 @@ function clearSessionAndShowLogin(noticeText) {
 }
 
 async function authFetch(url, options) {
-    const token = localStorage.getItem("secureBankToken");
+    const token = sessionStorage.getItem("secureBankToken");
     const fetchOptions = options ? Object.assign({}, options) : {};
     const headers = Object.assign({}, fetchOptions.headers || {});
 
@@ -503,7 +503,7 @@ async function refreshCurrentUserProfile() {
         const response = await authFetch("/api/users/me");
         if (response.ok) {
             const freshUser = await response.json();
-            localStorage.setItem("secureBankUser", JSON.stringify(freshUser));
+            sessionStorage.setItem("secureBankUser", JSON.stringify(freshUser));
             populateUserUI(freshUser);
             if (currentUserIsAdmin) {
                 loadAdminPendingDeposits();
@@ -673,8 +673,8 @@ loginForm.addEventListener("submit", async function (event) {
                 hasPin: Boolean(data.hasPin),
                 isAdmin: Boolean(data.isAdmin)
             };
-            localStorage.setItem("secureBankUser", JSON.stringify(userObj));
-            localStorage.setItem("secureBankToken", data.token);
+            sessionStorage.setItem("secureBankUser", JSON.stringify(userObj));
+            sessionStorage.setItem("secureBankToken", data.token);
 
             resetAllSensitiveDrawerInputs();
             closeProfileMenu();
@@ -1381,11 +1381,11 @@ if (setPinForm) {
             const resultText = await response.text();
             if (response.ok) {
                 currentUserHasPin = true;
-                const stored = localStorage.getItem("secureBankUser");
+                const stored = sessionStorage.getItem("secureBankUser");
                 if (stored) {
                     const u = JSON.parse(stored);
                     u.hasPin = true;
-                    localStorage.setItem("secureBankUser", JSON.stringify(u));
+                    sessionStorage.setItem("secureBankUser", JSON.stringify(u));
                     currentUserProfile = u;
                 }
                 updateRoleAndSecurityUI();
@@ -1506,10 +1506,14 @@ logoutBtn.addEventListener("click", function () {
 });
 
 // =========================================================
-// 10. RESTORE SESSION ON PAGE REFRESH
+// 10. RESTORE SESSION ON PAGE REFRESH (Tab-Isolated Session)
 // =========================================================
-const savedUser = localStorage.getItem("secureBankUser");
-const savedToken = localStorage.getItem("secureBankToken");
+// Clear any legacy localStorage tokens from older sessions
+localStorage.removeItem("secureBankUser");
+localStorage.removeItem("secureBankToken");
+
+const savedUser = sessionStorage.getItem("secureBankUser");
+const savedToken = sessionStorage.getItem("secureBankToken");
 if (savedUser && savedToken) {
     const user = JSON.parse(savedUser);
     currentUserId = user.id;
@@ -1521,6 +1525,6 @@ if (savedUser && savedToken) {
     loadMyDepositRequests();
     refreshCurrentUserProfile();
 } else {
-    localStorage.removeItem("secureBankUser");
-    localStorage.removeItem("secureBankToken");
+    sessionStorage.removeItem("secureBankUser");
+    sessionStorage.removeItem("secureBankToken");
 }

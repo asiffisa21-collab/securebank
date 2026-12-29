@@ -22,7 +22,7 @@ import java.util.Optional;
 @RequestMapping("/api/users")
 public class UserController {
 
-    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
+    private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
 
     @Autowired
     private UserRepository userRepository;
@@ -38,22 +38,22 @@ public class UserController {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    private Map<String, Object> buildUserPayload(User user) {
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("id", user.getId());
-        payload.put("fullName", user.getFullName());
-        payload.put("email", user.getEmail());
-        payload.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
-        payload.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
-        payload.put("dateOfBirth", user.getDateOfBirth() != null ? user.getDateOfBirth().toString() : null);
-        payload.put("address", user.getAddress());
-        payload.put("pincode", user.getPincode());
-        payload.put("age", user.calculateAge());
-        payload.put("isSeniorCitizen", user.isSeniorCitizen());
-        return payload;
+    private Map<String, Object> buildUserProfileMap(User user) {
+        Map<String, Object> profile = new HashMap<>();
+        profile.put("id", user.getId());
+        profile.put("fullName", user.getFullName());
+        profile.put("email", user.getEmail());
+        profile.put("dateOfBirth", user.getDateOfBirth() != null ? user.getDateOfBirth().toString() : null);
+        profile.put("address", user.getAddress());
+        profile.put("areaPinCode", user.getAreaPinCode());
+        profile.put("age", user.calculateAge());
+        profile.put("isSeniorCitizen", user.checkSeniorCitizen());
+        profile.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
+        profile.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
+        return profile;
     }
 
-    // 1. Signup API (Includes Date of Birth, Address, and 6-Digit Pincode)
+    // 1. Signup API (includes DOB, Address, and 6-digit Area PIN Code)
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody User user) {
         if (user.getFullName() == null || user.getFullName().trim().isEmpty()) {
@@ -68,15 +68,15 @@ public class UserController {
         if (user.getDateOfBirth() == null) {
             return ResponseEntity.badRequest().body("Date of birth is required!");
         }
-        if (user.getDateOfBirth().isAfter(LocalDate.now(IST_ZONE))) {
-            return ResponseEntity.badRequest().body("Date of birth cannot be in the future!");
+        if (!user.getDateOfBirth().isBefore(LocalDate.now(IST))) {
+            return ResponseEntity.badRequest().body("Please enter a valid date of birth in the past!");
         }
-        if (user.getAddress() == null || user.getAddress().trim().length() < 5) {
-            return ResponseEntity.badRequest().body("Please enter your complete residential address!");
+        if (user.getAddress() == null || user.getAddress().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Address is required!");
         }
-        String pincode = user.getPincode() != null ? user.getPincode().trim() : "";
-        if (!pincode.matches("\\d{6}")) {
-            return ResponseEntity.badRequest().body("Area pincode must be a valid 6-digit number!");
+        String pinCode = user.getAreaPinCode() != null ? user.getAreaPinCode().trim() : "";
+        if (!pinCode.matches("\\d{6}")) {
+            return ResponseEntity.badRequest().body("Area PIN code must be exactly 6 digits!");
         }
 
         Optional<User> existingUser = userRepository.findByEmail(user.getEmail().trim());
@@ -87,7 +87,7 @@ public class UserController {
         user.setEmail(user.getEmail().trim());
         user.setFullName(user.getFullName().trim());
         user.setAddress(user.getAddress().trim());
-        user.setPincode(pincode);
+        user.setAreaPinCode(pinCode);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         User savedUser = userRepository.save(user);
@@ -114,7 +114,7 @@ public class UserController {
 
         String token = jwtUtil.generateToken(user.getId(), user.getEmail());
 
-        Map<String, Object> response = buildUserPayload(user);
+        Map<String, Object> response = buildUserProfileMap(user);
         response.put("token", token);
 
         return ResponseEntity.ok(response);
@@ -133,7 +133,7 @@ public class UserController {
             return ResponseEntity.status(404).body("User not found!");
         }
 
-        return ResponseEntity.ok(buildUserPayload(userOptional.get()));
+        return ResponseEntity.ok(buildUserProfileMap(userOptional.get()));
     }
 
     // 4. Set or Change 4-Digit Transaction PIN
