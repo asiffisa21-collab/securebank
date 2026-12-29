@@ -17,15 +17,17 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    // Allow password in requests, but never expose it in API responses
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false)
     private String password;
 
-    // Default constructor (JPA ke liye zaroori hai)
+    // 4-digit Transaction PIN (stored BCrypt-hashed, never exposed in JSON)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(nullable = true)
+    private String transactionPin;
+
     public User() {}
 
-    // Getters & Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -37,4 +39,7 @@ public class User {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getTransactionPin() { return transactionPin; }
+    public void setTransactionPin(String transactionPin) { this.transactionPin = transactionPin; }
 }

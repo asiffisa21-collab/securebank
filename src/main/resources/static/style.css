@@ -1468,3 +1468,245 @@ tbody tr:hover td {
     background: #fef2f2;
     color: #b91c1c;
 }
+
+/* =========================================================
+   PROFILE DROPDOWN, 4-DIGIT PIN & ADMIN APPROVAL PANEL
+   ========================================================= */
+.profile-menu-wrap {
+    position: relative;
+}
+
+.profile-trigger {
+    border: 1.5px solid var(--slate-200);
+    background: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 4px 12px 4px 5px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.profile-trigger:hover,
+.profile-menu-wrap.open .profile-trigger {
+    border-color: var(--blue-500);
+    background: var(--slate-50);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+}
+
+.profile-chevron {
+    color: var(--slate-500);
+    transition: transform 0.2s ease;
+}
+
+.profile-menu-wrap.open .profile-chevron {
+    transform: rotate(180deg);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 245px;
+    background: #ffffff;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    z-index: 60;
+}
+
+.profile-menu-wrap.open .profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.profile-dropdown-header {
+    padding: 10px 12px;
+}
+
+.pd-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pd-email {
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-dropdown-divider {
+    height: 1px;
+    background: var(--slate-100);
+    margin: 6px 0;
+}
+
+.pd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--slate-700);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pd-item:hover {
+    background: var(--slate-100);
+    color: var(--slate-900);
+}
+
+.pd-item.pd-logout {
+    color: var(--red-600);
+}
+
+.pd-item.pd-logout:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Admin Role Pill */
+.admin-role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+/* PIN Setup Warning Banner */
+.pin-alert-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: #fffbeb;
+    border: 1.5px solid #fde68a;
+    box-shadow: var(--shadow-card);
+}
+
+.pin-alert-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pin-alert-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fef3c7;
+    color: #b45309;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.pin-alert-left strong {
+    display: block;
+    font-size: 15px;
+    color: #78350f;
+}
+
+.pin-alert-left p {
+    font-size: 13px;
+    color: #92400e;
+    margin-top: 2px;
+}
+
+/* 4-Digit PIN Input Styling */
+.pin-input {
+    letter-spacing: 0.35em;
+    font-weight: 700;
+    font-size: 17px !important;
+}
+
+/* Admin Approvals Card & Action Buttons */
+.admin-panel-card {
+    border: 1.5px solid #bfdbfe;
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+}
+
+.admin-eyebrow {
+    color: #b45309 !important;
+}
+
+.admin-btn-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-approve-sm {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    background: #15803d;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btn-approve-sm:hover:not(:disabled) { opacity: 0.88; }
+.btn-approve-sm:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-reject-sm {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-reject-sm:hover:not(:disabled) { background: #fee2e2; }
+.btn-reject-sm:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Deposit Approval Status Badges */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.status-pill.pending { background: #fef3c7; color: #b45309; }
+.status-pill.approved { background: #dcfce7; color: #15803d; }
+.status-pill.rejected { background: #fee2e2; color: #b91c1c; }

@@ -25,9 +25,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        // Protect all account APIs and change-password API
         boolean isProtected = path.startsWith("/api/accounts")
-                || path.equals("/api/users/change-password");
+                || path.equals("/api/users/change-password")
+                || path.equals("/api/users/set-pin")
+                || path.equals("/api/users/me");
 
         if (!isProtected || "OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);

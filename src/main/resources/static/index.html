@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -25,7 +25,6 @@
         <div class="hero-glow hero-glow-2"></div>
 
         <div class="auth-hero-inner">
-            <!-- Brand Header -->
             <div class="brand-row">
                 <div class="brand-badge-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -39,18 +38,16 @@
                 </div>
             </div>
 
-            <!-- Security Pill -->
             <div class="security-pill">
                 <span class="pulse-dot"></span>
-                Bank-grade JWT &amp; BCrypt Security
+                Bank-grade JWT, BCrypt &amp; 4-Digit PIN Security
             </div>
 
-            <!-- Headline -->
             <h1 class="auth-headline">
                 Banking that puts your security first.
             </h1>
             <p class="auth-subcopy">
-                Move money in seconds, track every rupee in real time, and control your digital account from one fast, modern portal.
+                Move money in seconds, protect every transaction with a 4-digit PIN, and track high-value approvals in real time.
             </p>
 
             <!-- 3D Glassmorphism Virtual Debit Card Preview -->
@@ -71,8 +68,8 @@
                 <div class="vc-number">4532 &nbsp;&bull;&bull;&bull;&bull; &nbsp;&bull;&bull;&bull;&bull; &nbsp;8921</div>
                 <div class="vc-bottom">
                     <div>
-                        <span class="vc-meta-label">INSTANT TRANSFERS</span>
-                        <div class="vc-meta-val">Zero-Fee Cloud Ledger</div>
+                        <span class="vc-meta-label">TWO-LAYER PROTECTION</span>
+                        <div class="vc-meta-val">4-Digit PIN + Admin Controls</div>
                     </div>
                     <div class="vc-network">
                         <span class="net-circle c1"></span>
@@ -81,25 +78,24 @@
                 </div>
             </div>
 
-            <!-- Feature Highlights -->
             <ul class="hero-feature-list">
                 <li>
                     <span class="feat-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </span>
-                    JWT-authenticated sessions with BCrypt password hashing
+                    JWT sessions, BCrypt hashing &amp; encrypted 4-digit Transaction PIN
                 </li>
                 <li>
                     <span class="feat-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     </span>
-                    Instant deposits, withdrawals &amp; account-to-account transfers
+                    Instant deposits up to &#8377;10,000 &amp; Admin approval above &#8377;10,000
                 </li>
                 <li>
                     <span class="feat-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     </span>
-                    Live digital passbook with filters &amp; one-click CSV export
+                    &#8377;1,00,000 daily transfer limit with live passbook &amp; CSV export
                 </li>
             </ul>
         </div>
@@ -114,7 +110,6 @@
                 <p class="auth-box-desc" id="auth-subtext">Sign in or open a new SecureBank account in seconds.</p>
             </div>
 
-            <!-- Segmented Tabs (Hidden during Forgot Password) -->
             <div class="segmented-tabs" id="auth-tabs-wrap">
                 <button type="button" class="seg-tab active" id="tab-login">Login</button>
                 <button type="button" class="seg-tab" id="tab-signup">Create New Account</button>
@@ -180,7 +175,7 @@
                 <p id="signup-message" class="status-msg"></p>
             </div>
 
-            <!-- 1C. FORGOT PASSWORD PANEL (Email + Account Number Verification) -->
+            <!-- 1C. FORGOT PASSWORD PANEL -->
             <div id="forgot-box" class="slide-panel">
                 <form id="forgot-form" autocomplete="off" novalidate>
                     <div class="info-callout">
@@ -246,9 +241,10 @@
                 </div>
                 <span class="dash-brand-name">SecureBank</span>
                 <span class="jwt-badge"><span class="pulse-dot"></span>JWT Secured</span>
+                <span class="admin-role-badge" id="admin-role-badge" style="display: none;">BANK ADMIN</span>
             </div>
 
-            <!-- Profile Dropdown (Change Password + Logout inside) -->
+            <!-- Profile Dropdown (Transaction PIN + Change Password + Logout inside) -->
             <div class="dash-nav-right">
                 <div class="profile-menu-wrap" id="profile-menu-wrap">
                     <button type="button" class="user-chip profile-trigger" id="profile-menu-btn" aria-expanded="false" aria-haspopup="true">
@@ -265,10 +261,15 @@
                             <div class="pd-email" id="dropdown-user-email">user@example.com</div>
                         </div>
                         <div class="profile-dropdown-divider"></div>
+                        <button type="button" class="pd-item" id="menu-set-pin-btn">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                            <span id="menu-pin-label">Set 4-Digit PIN</span>
+                        </button>
                         <button type="button" class="pd-item" id="menu-change-password-btn">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                             <span>Change Password</span>
                         </button>
+                        <div class="profile-dropdown-divider"></div>
                         <button type="button" class="pd-item pd-logout" id="logout-btn">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                             <span>Logout</span>
@@ -280,6 +281,52 @@
     </header>
 
     <main class="dashboard-wrapper">
+
+        <!-- PIN Setup Warning Banner (Shown only until user sets 4-digit PIN) -->
+        <section class="pin-alert-banner" id="pin-setup-banner" style="display: none;">
+            <div class="pin-alert-left">
+                <div class="pin-alert-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                    <strong>4-Digit Transaction PIN Required</strong>
+                    <p>Set your secret 4-digit PIN before making deposits, withdrawals, or transfers.</p>
+                </div>
+            </div>
+            <button type="button" class="btn-primary open-drawer-btn" data-panel="set-pin-panel">
+                Set 4-Digit PIN &rarr;
+            </button>
+        </section>
+
+        <!-- BANK ADMIN APPROVAL PANEL (Visible ONLY to fisa@gmail.com) -->
+        <section class="card admin-panel-card" id="admin-approvals-section" style="display: none;">
+            <div class="section-head-row">
+                <div>
+                    <p class="eyebrow-tag admin-eyebrow">BANK ADMIN CONTROL</p>
+                    <h3 class="section-title">Pending High-Value Deposit Approvals (&gt; &#8377;10,000)</h3>
+                </div>
+                <button type="button" id="refresh-admin-btn" class="btn-outline-sm">Refresh Queue</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Account Number</th>
+                        <th>Amount (&#8377;)</th>
+                        <th>Requested At</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody id="admin-pending-list">
+                    <tr>
+                        <td colspan="5" class="empty-row">No pending high-value deposits right now.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
         <!-- Top Overview Grid: Balance Summary + Live 3D Card -->
         <section class="overview-grid">
@@ -369,7 +416,7 @@
                 </div>
                 <div class="action-text">
                     <strong>Deposit Money</strong>
-                    <span>Add instant funds</span>
+                    <span>&le; &#8377;10k instant &middot; &gt; &#8377;10k approval</span>
                 </div>
                 <span class="action-arrow">&rarr;</span>
             </button>
@@ -380,7 +427,7 @@
                 </div>
                 <div class="action-text">
                     <strong>Withdraw Money</strong>
-                    <span>Cash out balance</span>
+                    <span>4-digit PIN protected</span>
                 </div>
                 <span class="action-arrow">&rarr;</span>
             </button>
@@ -391,21 +438,43 @@
                 </div>
                 <div class="action-text">
                     <strong>Transfer Money</strong>
-                    <span>Send to any account</span>
+                    <span>Limit: &#8377;1,00,000 / day</span>
                 </div>
                 <span class="action-arrow">&rarr;</span>
             </button>
 
-            <button type="button" class="action-tile open-drawer-btn" data-panel="change-password-panel">
+            <button type="button" class="action-tile open-drawer-btn" data-panel="set-pin-panel">
                 <div class="action-icon security-ic">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2"/></svg>
                 </div>
                 <div class="action-text">
-                    <strong>Security Settings</strong>
-                    <span>Update password</span>
+                    <strong>Transaction PIN</strong>
+                    <span id="tile-pin-subtitle">Set or update 4-digit PIN</span>
                 </div>
                 <span class="action-arrow">&rarr;</span>
             </button>
+        </section>
+
+        <!-- Customer's Own Deposit Requests Status (Shown only if user has requests) -->
+        <section class="card" id="my-deposit-requests-section" style="display: none;">
+            <div class="section-head-row">
+                <div>
+                    <p class="eyebrow-tag">HIGH-VALUE DEPOSITS (&gt; &#8377;10,000)</p>
+                    <h3 class="section-title">Deposit Approval Status</h3>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Amount (&#8377;)</th>
+                        <th>Status</th>
+                        <th>Requested At</th>
+                    </tr>
+                    </thead>
+                    <tbody id="my-deposit-requests-list"></tbody>
+                </table>
+            </div>
         </section>
 
         <!-- Slide-In Banking & Security Drawer -->
@@ -421,7 +490,10 @@
 
             <!-- Deposit Panel -->
             <div id="deposit-panel" class="drawer-panel">
-                <form id="deposit-form">
+                <div class="info-callout">
+                    Deposits up to <strong>&#8377;10,000</strong> are instant with your 4-digit PIN. Deposits <strong>above &#8377;10,000</strong> go to Bank Admin approval.
+                </div>
+                <form id="deposit-form" autocomplete="off">
                     <div class="field">
                         <label for="deposit-amount">Deposit Amount (&#8377;)</label>
                         <input type="number" id="deposit-amount" placeholder="Enter amount" min="1" step="any" required>
@@ -430,7 +502,14 @@
                         <button type="button" class="amount-chip" data-target="deposit-amount" data-value="500">+&#8377;500</button>
                         <button type="button" class="amount-chip" data-target="deposit-amount" data-value="1000">+&#8377;1,000</button>
                         <button type="button" class="amount-chip" data-target="deposit-amount" data-value="5000">+&#8377;5,000</button>
-                        <button type="button" class="amount-chip" data-target="deposit-amount" data-value="10000">+&#8377;10,000</button>
+                        <button type="button" class="amount-chip" data-target="deposit-amount" data-value="15000">+&#8377;15,000</button>
+                    </div>
+                    <div class="field">
+                        <label for="deposit-pin">4-Digit Transaction PIN</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="deposit-pin" class="pin-input" placeholder="&bull;&bull;&bull;&bull;" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="deposit-pin" aria-label="Show PIN"></button>
+                        </div>
                     </div>
                     <button type="submit" class="btn-primary full-btn">
                         <span class="btn-label">Confirm Deposit &rarr;</span>
@@ -441,7 +520,7 @@
 
             <!-- Withdraw Panel -->
             <div id="withdraw-panel" class="drawer-panel">
-                <form id="withdraw-form">
+                <form id="withdraw-form" autocomplete="off">
                     <div class="field">
                         <label for="withdraw-amount">Withdraw Amount (&#8377;)</label>
                         <input type="number" id="withdraw-amount" placeholder="Enter amount" min="1" step="any" required>
@@ -452,6 +531,13 @@
                         <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="2000">+&#8377;2,000</button>
                         <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="5000">+&#8377;5,000</button>
                     </div>
+                    <div class="field">
+                        <label for="withdraw-pin">4-Digit Transaction PIN</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="withdraw-pin" class="pin-input" placeholder="&bull;&bull;&bull;&bull;" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="withdraw-pin" aria-label="Show PIN"></button>
+                        </div>
+                    </div>
                     <button type="submit" class="btn-primary full-btn">
                         <span class="btn-label">Confirm Withdrawal &rarr;</span>
                         <span class="btn-spinner"></span>
@@ -461,10 +547,13 @@
 
             <!-- Transfer Panel -->
             <div id="transfer-panel" class="drawer-panel">
-                <form id="transfer-form">
+                <div class="info-callout">
+                    Maximum transfer limit is <strong>&#8377;1,00,000 per day</strong>. 4-digit PIN required to authorize.
+                </div>
+                <form id="transfer-form" autocomplete="off">
                     <div class="field">
                         <label for="transfer-to">Receiver Account Number</label>
-                        <input type="text" id="transfer-to" placeholder="e.g. SB029C2C3F" required>
+                        <input type="text" id="transfer-to" placeholder="e.g. SB029C2C3F" autocomplete="off" required>
                     </div>
                     <div class="field">
                         <label for="transfer-amount">Transfer Amount (&#8377;)</label>
@@ -473,8 +562,15 @@
                     <div class="amount-chips">
                         <button type="button" class="amount-chip" data-target="transfer-amount" data-value="500">+&#8377;500</button>
                         <button type="button" class="amount-chip" data-target="transfer-amount" data-value="1000">+&#8377;1,000</button>
-                        <button type="button" class="amount-chip" data-target="transfer-amount" data-value="2500">+&#8377;2,500</button>
                         <button type="button" class="amount-chip" data-target="transfer-amount" data-value="5000">+&#8377;5,000</button>
+                        <button type="button" class="amount-chip" data-target="transfer-amount" data-value="10000">+&#8377;10,000</button>
+                    </div>
+                    <div class="field">
+                        <label for="transfer-pin">4-Digit Transaction PIN</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="transfer-pin" class="pin-input" placeholder="&bull;&bull;&bull;&bull;" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="transfer-pin" aria-label="Show PIN"></button>
+                        </div>
                     </div>
                     <button type="submit" class="btn-primary full-btn">
                         <span class="btn-label">Send Money &rarr;</span>
@@ -483,7 +579,41 @@
                 </form>
             </div>
 
-            <!-- Change Password Panel (Opened from Profile Menu or Security Tile) -->
+            <!-- Set / Change 4-Digit Transaction PIN Panel -->
+            <div id="set-pin-panel" class="drawer-panel">
+                <div class="info-callout">
+                    Your 4-digit Transaction PIN is BCrypt-encrypted and required for every Deposit, Withdrawal, and Transfer.
+                </div>
+                <form id="set-pin-form" autocomplete="off" novalidate>
+                    <div class="field">
+                        <label for="pin-account-password">Account Login Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="pin-account-password" name="sb_pin_auth_pw" placeholder="Verify your login password" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="pin-account-password" aria-label="Show password"></button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="new-transaction-pin">New 4-Digit PIN</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="new-transaction-pin" class="pin-input" placeholder="Enter 4 digits" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="new-transaction-pin" aria-label="Show PIN"></button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="confirm-transaction-pin">Confirm 4-Digit PIN</label>
+                        <div class="pw-wrap">
+                            <input type="password" id="confirm-transaction-pin" class="pin-input" placeholder="Re-enter 4 digits" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle-btn" data-target="confirm-transaction-pin" aria-label="Show PIN"></button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-btn" id="set-pin-submit-btn">
+                        <span class="btn-label">Save 4-Digit PIN &rarr;</span>
+                        <span class="btn-spinner"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Change Password Panel -->
             <div id="change-password-panel" class="drawer-panel">
                 <div class="info-callout">
                     Keep your account safe with a strong password. Encrypted with BCrypt &amp; protected by your active JWT session.
@@ -559,6 +689,6 @@
     </main>
 </div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

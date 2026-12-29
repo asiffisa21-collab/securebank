@@ -38,7 +38,17 @@ const toggleBalanceLabel = document.getElementById("toggle-balance-label");
 
 const profileMenuWrap = document.getElementById("profile-menu-wrap");
 const profileMenuBtn = document.getElementById("profile-menu-btn");
+const menuSetPinBtn = document.getElementById("menu-set-pin-btn");
+const menuPinLabel = document.getElementById("menu-pin-label");
+const tilePinSubtitle = document.getElementById("tile-pin-subtitle");
 const menuChangePasswordBtn = document.getElementById("menu-change-password-btn");
+const pinSetupBanner = document.getElementById("pin-setup-banner");
+const adminRoleBadge = document.getElementById("admin-role-badge");
+const adminApprovalsSection = document.getElementById("admin-approvals-section");
+const adminPendingListEl = document.getElementById("admin-pending-list");
+const refreshAdminBtn = document.getElementById("refresh-admin-btn");
+const myDepositReqSection = document.getElementById("my-deposit-requests-section");
+const myDepositReqListEl = document.getElementById("my-deposit-requests-list");
 
 const statCreditsEl = document.getElementById("stat-credits");
 const statDebitsEl = document.getElementById("stat-debits");
@@ -47,17 +57,20 @@ const statCountEl = document.getElementById("stat-count");
 const depositForm = document.getElementById("deposit-form");
 const withdrawForm = document.getElementById("withdraw-form");
 const transferForm = document.getElementById("transfer-form");
+const setPinForm = document.getElementById("set-pin-form");
 const changePasswordForm = document.getElementById("change-password-form");
 const transactionListEl = document.getElementById("transaction-list");
 
 let currentUserId = null;
 let currentAccountNumber = null;
 let currentBalanceValue = 0;
+let currentUserHasPin = false;
+let currentUserIsAdmin = false;
 let isBalanceHidden = false;
 let allTransactions = [];
 
 // =========================================================
-// UI HELPERS: Toast, Loading, Currency, Eye Toggle, Strength & Resets
+// UI HELPERS
 // =========================================================
 function showToast(text, isSuccess = true) {
     const container = document.getElementById("toast-container");
@@ -77,7 +90,7 @@ function showToast(text, isSuccess = true) {
         setTimeout(function () {
             toast.remove();
         }, 260);
-    }, 3600);
+    }, 4000);
 }
 
 function setStatusMsg(el, text, isSuccess) {
@@ -118,7 +131,32 @@ function updateBalanceDisplay() {
     }
 }
 
-// Password Show/Hide Eye Icons
+function updatePinAndAdminUI() {
+    if (pinSetupBanner) {
+        pinSetupBanner.style.display = currentUserHasPin ? "none" : "flex";
+    }
+    if (menuPinLabel) {
+        menuPinLabel.textContent = currentUserHasPin ? "Change 4-Digit PIN" : "Set 4-Digit PIN";
+    }
+    if (tilePinSubtitle) {
+        tilePinSubtitle.textContent = currentUserHasPin ? "PIN active • Update anytime" : "Required • Tap to set PIN";
+    }
+    if (adminRoleBadge) {
+        adminRoleBadge.style.display = currentUserIsAdmin ? "inline-flex" : "none";
+    }
+    if (adminApprovalsSection) {
+        adminApprovalsSection.style.display = currentUserIsAdmin ? "block" : "none";
+    }
+}
+
+// Keep PIN fields strictly 4 numeric digits
+document.querySelectorAll(".pin-input").forEach(function (input) {
+    input.addEventListener("input", function () {
+        input.value = input.value.replace(/\D/g, "").slice(0, 4);
+    });
+});
+
+// Password & PIN Eye Icons
 const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
@@ -155,18 +193,24 @@ function resetStrengthMeter(barId, textId) {
     }
 }
 
-// Fully clear Change Password inputs, eye toggles & strength meter
-function resetChangePasswordForm() {
+function resetAllSensitiveDrawerInputs() {
     if (changePasswordForm) changePasswordForm.reset();
-    const curPw = document.getElementById("current-password");
-    const newPw = document.getElementById("new-password");
-    if (curPw) curPw.value = "";
-    if (newPw) newPw.value = "";
-    resetPasswordVisibility(["current-password", "new-password"]);
+    if (setPinForm) setPinForm.reset();
+
+    const idsToClear = [
+        "current-password", "new-password",
+        "pin-account-password", "new-transaction-pin", "confirm-transaction-pin",
+        "deposit-pin", "withdraw-pin", "transfer-pin"
+    ];
+    idsToClear.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+
+    resetPasswordVisibility(idsToClear);
     resetStrengthMeter("change-strength-bar", "change-strength-text");
 }
 
-// Live Password Strength Meter
 function bindPasswordStrength(inputId, barId, textId) {
     const input = document.getElementById(inputId);
     const bar = document.getElementById(barId);
@@ -233,6 +277,13 @@ if (profileMenuBtn && profileMenuWrap) {
     });
 }
 
+if (menuSetPinBtn) {
+    menuSetPinBtn.addEventListener("click", function () {
+        closeProfileMenu();
+        openDrawer("set-pin-panel");
+    });
+}
+
 if (menuChangePasswordBtn) {
     menuChangePasswordBtn.addEventListener("click", function () {
         closeProfileMenu();
@@ -257,12 +308,17 @@ function populateUserUI(user) {
     if (dropdownUserNameEl) dropdownUserNameEl.textContent = user.fullName;
     if (dropdownUserEmailEl) dropdownUserEmailEl.textContent = user.email || "";
     if (cardHolderNameEl) cardHolderNameEl.textContent = user.fullName.toUpperCase();
+    currentUserHasPin = Boolean(user.hasPin);
+    currentUserIsAdmin = Boolean(user.isAdmin);
+    updatePinAndAdminUI();
 }
 
 function clearSessionAndShowLogin(noticeText) {
     currentUserId = null;
     currentAccountNumber = null;
     currentBalanceValue = 0;
+    currentUserHasPin = false;
+    currentUserIsAdmin = false;
     isBalanceHidden = false;
     allTransactions = [];
     localStorage.removeItem("secureBankUser");
@@ -271,17 +327,21 @@ function clearSessionAndShowLogin(noticeText) {
     closeProfileMenu();
     closeDrawer();
 
-    // Clear all forms, password fields, strength meters & search filters
     loginForm.reset();
     signupForm.reset();
     forgotForm.reset();
     depositForm.reset();
     withdrawForm.reset();
     transferForm.reset();
-    resetChangePasswordForm();
+    resetAllSensitiveDrawerInputs();
     resetPasswordVisibility(["password", "signup-password", "forgot-new-password"]);
     resetStrengthMeter("signup-strength-bar", "signup-strength-text");
     resetStrengthMeter("forgot-strength-bar", "forgot-strength-text");
+
+    if (adminApprovalsSection) adminApprovalsSection.style.display = "none";
+    if (myDepositReqSection) myDepositReqSection.style.display = "none";
+    if (pinSetupBanner) pinSetupBanner.style.display = "none";
+    if (adminRoleBadge) adminRoleBadge.style.display = "none";
 
     const txSearch = document.getElementById("tx-search");
     const txFilter = document.getElementById("tx-filter");
@@ -320,8 +380,24 @@ async function authFetch(url, options) {
     return response;
 }
 
+async function refreshCurrentUserProfile() {
+    try {
+        const response = await authFetch("/api/users/me");
+        if (response.ok) {
+            const freshUser = await response.json();
+            localStorage.setItem("secureBankUser", JSON.stringify(freshUser));
+            populateUserUI(freshUser);
+            if (currentUserIsAdmin) {
+                loadAdminPendingDeposits();
+            }
+        }
+    } catch (err) {
+        // Silently ignore network hiccup on refresh
+    }
+}
+
 // =========================================================
-// 0. AUTH PANEL SWITCHER (Login / Signup / Forgot Password)
+// 0. AUTH PANEL SWITCHER
 // =========================================================
 const tabLogin = document.getElementById("tab-login");
 const tabSignup = document.getElementById("tab-signup");
@@ -368,14 +444,8 @@ function showAuthPanel(panelName) {
 
 tabLogin.addEventListener("click", function () { showAuthPanel("login"); });
 tabSignup.addEventListener("click", function () { showAuthPanel("signup"); });
-
-document.getElementById("open-forgot-btn").addEventListener("click", function () {
-    showAuthPanel("forgot");
-});
-
-document.getElementById("back-to-login-btn").addEventListener("click", function () {
-    showAuthPanel("login");
-});
+document.getElementById("open-forgot-btn").addEventListener("click", function () { showAuthPanel("forgot"); });
+document.getElementById("back-to-login-btn").addEventListener("click", function () { showAuthPanel("login"); });
 
 // =========================================================
 // 1. SIGN UP
@@ -450,13 +520,14 @@ loginForm.addEventListener("submit", async function (event) {
             const userObj = {
                 id: data.id,
                 fullName: data.fullName,
-                email: data.email
+                email: data.email,
+                hasPin: Boolean(data.hasPin),
+                isAdmin: Boolean(data.isAdmin)
             };
             localStorage.setItem("secureBankUser", JSON.stringify(userObj));
             localStorage.setItem("secureBankToken", data.token);
 
-            // Ensure dashboard forms start completely clean for this session
-            resetChangePasswordForm();
+            resetAllSensitiveDrawerInputs();
             closeProfileMenu();
             closeDrawer();
 
@@ -466,6 +537,10 @@ loginForm.addEventListener("submit", async function (event) {
             showToast("Welcome back, " + data.fullName + "!", true);
 
             loadAccount(currentUserId);
+            loadMyDepositRequests();
+            if (currentUserIsAdmin) {
+                loadAdminPendingDeposits();
+            }
         } else {
             const errorText = await response.text();
             setStatusMsg(message, errorText, false);
@@ -478,7 +553,7 @@ loginForm.addEventListener("submit", async function (event) {
 });
 
 // =========================================================
-// 3. FORGOT PASSWORD (Email + Account Number Verification)
+// 3. FORGOT PASSWORD
 // =========================================================
 forgotForm.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -498,11 +573,7 @@ forgotForm.addEventListener("submit", async function (event) {
         const response = await fetch("/api/users/forgot-password", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                email: email,
-                accountNumber: accountNumber,
-                newPassword: newPassword
-            })
+            body: JSON.stringify({ email, accountNumber, newPassword })
         });
 
         const resultText = await response.text();
@@ -524,7 +595,7 @@ forgotForm.addEventListener("submit", async function (event) {
 });
 
 // =========================================================
-// 4. LOAD ACCOUNT & TRANSACTIONS
+// 4. LOAD ACCOUNT, PASSBOOK, DEPOSIT REQUESTS & ADMIN QUEUE
 // =========================================================
 async function loadAccount(userId) {
     try {
@@ -564,6 +635,135 @@ async function loadTransactions(accountNumber) {
         updateTransactionStats();
         renderTransactions();
     }
+}
+
+async function loadMyDepositRequests() {
+    try {
+        const response = await authFetch("/api/accounts/deposit-requests");
+        if (!response.ok) return;
+        const requests = await response.json();
+
+        if (!requests || requests.length === 0) {
+            myDepositReqSection.style.display = "none";
+            return;
+        }
+
+        myDepositReqSection.style.display = "block";
+        myDepositReqListEl.innerHTML = "";
+
+        requests.forEach(function (req) {
+            const row = document.createElement("tr");
+            const dateText = new Date(req.requestedAt).toLocaleString("en-IN", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+            const statusLower = (req.status || "PENDING").toLowerCase();
+
+            row.innerHTML =
+                '<td class="amount-credit">+&#8377;' + formatINR(req.amount) + "</td>" +
+                '<td><span class="status-pill ' + statusLower + '">' + req.status + "</span></td>" +
+                "<td>" + dateText + "</td>";
+            myDepositReqListEl.appendChild(row);
+        });
+    } catch (err) {
+        // Ignore if not available yet
+    }
+}
+
+async function loadAdminPendingDeposits() {
+    if (!currentUserIsAdmin) return;
+    try {
+        const response = await authFetch("/api/accounts/admin/pending-deposits");
+        if (!response.ok) return;
+        const pendingList = await response.json();
+
+        adminPendingListEl.innerHTML = "";
+        if (!pendingList || pendingList.length === 0) {
+            adminPendingListEl.innerHTML = '<tr><td colspan="5" class="empty-row">No pending high-value deposits right now.</td></tr>';
+            return;
+        }
+
+        pendingList.forEach(function (req) {
+            const row = document.createElement("tr");
+            const dateText = new Date(req.requestedAt).toLocaleString("en-IN", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+
+            const nameTd = document.createElement("td");
+            nameTd.textContent = req.userName;
+
+            const accTd = document.createElement("td");
+            accTd.innerHTML = "<strong></strong>";
+            accTd.querySelector("strong").textContent = req.accountNumber;
+
+            const amtTd = document.createElement("td");
+            amtTd.className = "amount-credit";
+            amtTd.innerHTML = "+&#8377;" + formatINR(req.amount);
+
+            const dateTd = document.createElement("td");
+            dateTd.textContent = dateText;
+
+            const actionTd = document.createElement("td");
+            const btnWrap = document.createElement("div");
+            btnWrap.className = "admin-btn-group";
+
+            const approveBtn = document.createElement("button");
+            approveBtn.type = "button";
+            approveBtn.className = "btn-approve-sm";
+            approveBtn.textContent = "Approve";
+            approveBtn.addEventListener("click", function () {
+                handleAdminDepositDecision(req.id, "approve", approveBtn, rejectBtn);
+            });
+
+            const rejectBtn = document.createElement("button");
+            rejectBtn.type = "button";
+            rejectBtn.className = "btn-reject-sm";
+            rejectBtn.textContent = "Reject";
+            rejectBtn.addEventListener("click", function () {
+                handleAdminDepositDecision(req.id, "reject", approveBtn, rejectBtn);
+            });
+
+            btnWrap.appendChild(approveBtn);
+            btnWrap.appendChild(rejectBtn);
+            actionTd.appendChild(btnWrap);
+
+            row.appendChild(nameTd);
+            row.appendChild(accTd);
+            row.appendChild(amtTd);
+            row.appendChild(dateTd);
+            row.appendChild(actionTd);
+            adminPendingListEl.appendChild(row);
+        });
+    } catch (err) {
+        showToast("Could not load pending approvals.", false);
+    }
+}
+
+async function handleAdminDepositDecision(requestId, action, approveBtn, rejectBtn) {
+    approveBtn.disabled = true;
+    rejectBtn.disabled = true;
+    try {
+        const response = await authFetch("/api/accounts/admin/deposits/" + requestId + "/" + action, {
+            method: "POST"
+        });
+        const resultText = await response.text();
+        showToast(resultText, response.ok);
+        if (response.ok) {
+            loadAdminPendingDeposits();
+            loadMyDepositRequests();
+            if (currentUserId) loadAccount(currentUserId);
+        }
+    } catch (err) {
+        showToast("Network error while processing approval.", false);
+    } finally {
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+    }
+}
+
+if (refreshAdminBtn) {
+    refreshAdminBtn.addEventListener("click", loadAdminPendingDeposits);
 }
 
 function updateTransactionStats() {
@@ -673,7 +873,7 @@ if (downloadCsvBtn) {
 }
 
 // =========================================================
-// 5. DASHBOARD INTERACTIONS (Copy, Hide Balance, Create Account)
+// 5. DASHBOARD INTERACTIONS
 // =========================================================
 if (copyAccountBtn) {
     copyAccountBtn.addEventListener("click", function () {
@@ -710,7 +910,6 @@ createAccountBtn.addEventListener("click", async function () {
     }
 });
 
-// Quick Amount Chips inside Drawer
 document.querySelectorAll(".amount-chip").forEach(function (chip) {
     chip.addEventListener("click", function () {
         const input = document.getElementById(chip.getAttribute("data-target"));
@@ -723,7 +922,7 @@ document.querySelectorAll(".amount-chip").forEach(function (chip) {
 });
 
 // =========================================================
-// 6. DEPOSIT, WITHDRAW, TRANSFER
+// 6. DEPOSIT, WITHDRAW, TRANSFER (All 4-Digit PIN Protected)
 // =========================================================
 depositForm.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -733,6 +932,13 @@ depositForm.addEventListener("submit", async function (event) {
     }
 
     const amount = Number(document.getElementById("deposit-amount").value);
+    const pin = document.getElementById("deposit-pin").value.trim();
+
+    if (!/^\d{4}$/.test(pin)) {
+        showToast("Please enter your 4-digit Transaction PIN.", false);
+        return;
+    }
+
     const btn = depositForm.querySelector('button[type="submit"]');
     setButtonLoading(btn, true);
 
@@ -740,7 +946,7 @@ depositForm.addEventListener("submit", async function (event) {
         const response = await authFetch("/api/accounts/deposit", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ accountNumber: currentAccountNumber, amount })
+            body: JSON.stringify({ accountNumber: currentAccountNumber, amount, pin })
         });
         const resultText = await response.text();
         if (response.ok) {
@@ -748,6 +954,8 @@ depositForm.addEventListener("submit", async function (event) {
             depositForm.reset();
             closeDrawer();
             loadAccount(currentUserId);
+            loadMyDepositRequests();
+            if (currentUserIsAdmin) loadAdminPendingDeposits();
         } else {
             showToast(resultText, false);
         }
@@ -764,6 +972,13 @@ withdrawForm.addEventListener("submit", async function (event) {
     }
 
     const amount = Number(document.getElementById("withdraw-amount").value);
+    const pin = document.getElementById("withdraw-pin").value.trim();
+
+    if (!/^\d{4}$/.test(pin)) {
+        showToast("Please enter your 4-digit Transaction PIN.", false);
+        return;
+    }
+
     const btn = withdrawForm.querySelector('button[type="submit"]');
     setButtonLoading(btn, true);
 
@@ -771,7 +986,7 @@ withdrawForm.addEventListener("submit", async function (event) {
         const response = await authFetch("/api/accounts/withdraw", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ accountNumber: currentAccountNumber, amount })
+            body: JSON.stringify({ accountNumber: currentAccountNumber, amount, pin })
         });
         const resultText = await response.text();
         if (response.ok) {
@@ -796,6 +1011,13 @@ transferForm.addEventListener("submit", async function (event) {
 
     const toAccountNumber = document.getElementById("transfer-to").value.trim();
     const amount = Number(document.getElementById("transfer-amount").value);
+    const pin = document.getElementById("transfer-pin").value.trim();
+
+    if (!/^\d{4}$/.test(pin)) {
+        showToast("Please enter your 4-digit Transaction PIN.", false);
+        return;
+    }
+
     const btn = transferForm.querySelector('button[type="submit"]');
     setButtonLoading(btn, true);
 
@@ -806,7 +1028,8 @@ transferForm.addEventListener("submit", async function (event) {
             body: JSON.stringify({
                 fromAccountNumber: currentAccountNumber,
                 toAccountNumber: toAccountNumber,
-                amount: amount
+                amount: amount,
+                pin: pin
             })
         });
         const resultText = await response.text();
@@ -824,7 +1047,100 @@ transferForm.addEventListener("submit", async function (event) {
 });
 
 // =========================================================
-// 7. SLIDE-IN DRAWER & LOGOUT
+// 7. SET / CHANGE 4-DIGIT TRANSACTION PIN
+// =========================================================
+if (setPinForm) {
+    setPinForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const accountPassword = document.getElementById("pin-account-password").value;
+        const pin = document.getElementById("new-transaction-pin").value.trim();
+        const confirmPin = document.getElementById("confirm-transaction-pin").value.trim();
+        const btn = document.getElementById("set-pin-submit-btn");
+
+        if (!accountPassword) {
+            showToast("Please enter your account login password.", false);
+            return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+            showToast("Transaction PIN must be exactly 4 digits.", false);
+            return;
+        }
+        if (pin !== confirmPin) {
+            showToast("PIN and Confirm PIN do not match!", false);
+            return;
+        }
+
+        setButtonLoading(btn, true);
+        try {
+            const response = await authFetch("/api/users/set-pin", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ accountPassword, pin })
+            });
+
+            const resultText = await response.text();
+            if (response.ok) {
+                currentUserHasPin = true;
+                const stored = localStorage.getItem("secureBankUser");
+                if (stored) {
+                    const u = JSON.parse(stored);
+                    u.hasPin = true;
+                    localStorage.setItem("secureBankUser", JSON.stringify(u));
+                }
+                updatePinAndAdminUI();
+                showToast(resultText, true);
+                resetAllSensitiveDrawerInputs();
+                closeDrawer();
+            } else {
+                showToast(resultText, false);
+            }
+        } finally {
+            setButtonLoading(btn, false);
+        }
+    });
+}
+
+// =========================================================
+// 8. CHANGE PASSWORD
+// =========================================================
+if (changePasswordForm) {
+    changePasswordForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const currentPassword = document.getElementById("current-password").value;
+        const newPassword = document.getElementById("new-password").value;
+        const btn = document.getElementById("change-pw-submit-btn");
+
+        if (!currentPassword || newPassword.length < 6) {
+            showToast("New password must be at least 6 characters.", false);
+            return;
+        }
+
+        setButtonLoading(btn, true);
+        try {
+            const response = await authFetch("/api/users/change-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ currentPassword, newPassword })
+            });
+
+            const resultText = await response.text();
+            if (response.ok) {
+                showToast(resultText, true);
+                resetAllSensitiveDrawerInputs();
+                closeDrawer();
+            } else {
+                showToast(resultText, false);
+            }
+        } finally {
+            setButtonLoading(btn, false);
+        }
+    });
+}
+
+// =========================================================
+// 9. SLIDE-IN DRAWER & LOGOUT
 // =========================================================
 const drawerOverlay = document.getElementById("drawer-overlay");
 const actionDrawer = document.getElementById("action-drawer");
@@ -837,19 +1153,27 @@ const drawerTitles = {
     "deposit-panel": "Deposit Money",
     "withdraw-panel": "Withdraw Money",
     "transfer-panel": "Transfer Money",
+    "set-pin-panel": "4-Digit Transaction PIN",
     "change-password-panel": "Change Password"
 };
 
 function openDrawer(panelId) {
+    // If user tries to transact without setting PIN, redirect them to Set PIN panel
+    if ((panelId === "deposit-panel" || panelId === "withdraw-panel" || panelId === "transfer-panel") && !currentUserHasPin) {
+        showToast("Please set your 4-digit Transaction PIN first!", false);
+        panelId = "set-pin-panel";
+    }
+
+    resetAllSensitiveDrawerInputs();
+
     drawerPanels.forEach(function (panel) {
         panel.classList.remove("active-drawer-panel");
     });
 
-    if (panelId === "change-password-panel") {
-        resetChangePasswordForm();
+    if (panelId === "change-password-panel" || panelId === "set-pin-panel") {
         if (drawerEyebrow) drawerEyebrow.textContent = "ACCOUNT SECURITY";
     } else {
-        if (drawerEyebrow) drawerEyebrow.textContent = "INSTANT TRANSACTION";
+        if (drawerEyebrow) drawerEyebrow.textContent = "PIN-VERIFIED TRANSACTION";
     }
 
     const targetPanel = document.getElementById(panelId);
@@ -865,7 +1189,7 @@ function openDrawer(panelId) {
 function closeDrawer() {
     drawerOverlay.classList.remove("open");
     actionDrawer.classList.remove("open");
-    resetChangePasswordForm();
+    resetAllSensitiveDrawerInputs();
 }
 
 document.querySelectorAll(".open-drawer-btn").forEach(function (btn) {
@@ -883,67 +1207,20 @@ logoutBtn.addEventListener("click", function () {
 });
 
 // =========================================================
-// 8. CHANGE PASSWORD
-// =========================================================
-if (changePasswordForm) {
-    changePasswordForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-
-        const savedUserStr = localStorage.getItem("secureBankUser");
-        if (!savedUserStr) {
-            showToast("Please log in again!", false);
-            return;
-        }
-
-        const savedUser = JSON.parse(savedUserStr);
-        const currentPassword = document.getElementById("current-password").value;
-        const newPassword = document.getElementById("new-password").value;
-        const btn = document.getElementById("change-pw-submit-btn");
-
-        if (!currentPassword || newPassword.length < 6) {
-            showToast("New password must be at least 6 characters.", false);
-            return;
-        }
-
-        setButtonLoading(btn, true);
-        try {
-            const response = await authFetch("/api/users/change-password", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    email: savedUser.email,
-                    currentPassword: currentPassword,
-                    newPassword: newPassword
-                })
-            });
-
-            const resultText = await response.text();
-            if (response.ok) {
-                showToast(resultText, true);
-                resetChangePasswordForm();
-                closeDrawer();
-            } else {
-                showToast(resultText, false);
-            }
-        } finally {
-            setButtonLoading(btn, false);
-        }
-    });
-}
-
-// =========================================================
-// 9. RESTORE SESSION ON PAGE REFRESH
+// 10. RESTORE SESSION ON PAGE REFRESH
 // =========================================================
 const savedUser = localStorage.getItem("secureBankUser");
 const savedToken = localStorage.getItem("secureBankToken");
 if (savedUser && savedToken) {
     const user = JSON.parse(savedUser);
     currentUserId = user.id;
-    resetChangePasswordForm();
+    resetAllSensitiveDrawerInputs();
     loginSection.style.display = "none";
     dashboardSection.style.display = "block";
     populateUserUI(user);
     loadAccount(currentUserId);
+    loadMyDepositRequests();
+    refreshCurrentUserProfile();
 } else {
     localStorage.removeItem("secureBankUser");
     localStorage.removeItem("secureBankToken");

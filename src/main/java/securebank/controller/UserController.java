@@ -9,6 +9,7 @@ import securebank.model.Account;
 import securebank.model.User;
 import securebank.repository.AccountRepository;
 import securebank.repository.UserRepository;
+import securebank.security.AdminConfig;
 import securebank.security.JwtUtil;
 
 import java.util.HashMap;
@@ -27,6 +28,9 @@ public class UserController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private AdminConfig adminConfig;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -78,15 +82,75 @@ public class UserController {
         response.put("fullName", user.getFullName());
         response.put("email", user.getEmail());
         response.put("token", token);
+        response.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
+        response.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
 
         return ResponseEntity.ok(response);
     }
 
-    // 3. Change Password API (Strict JWT Ownership Check)
+    // 3. Current Authenticated User Info (keeps hasPin & isAdmin fresh on refresh)
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(HttpServletRequest httpRequest) {
+        String authenticatedEmail = (String) httpRequest.getAttribute("userEmail");
+        if (authenticatedEmail == null) {
+            return ResponseEntity.status(401).body("Unauthorized!");
+        }
+
+        Optional<User> userOptional = userRepository.findByEmail(authenticatedEmail);
+        if (userOptional.isEmpty()) {
+            return ResponseEntity.status(404).body("User not found!");
+        }
+
+        User user = userOptional.get();
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", user.getId());
+        response.put("fullName", user.getFullName());
+        response.put("email", user.getEmail());
+        response.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
+        response.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
+
+        return ResponseEntity.ok(response);
+    }
+
+    // 4. Set or Change 4-Digit Transaction PIN (requires account password)
+    @PostMapping("/set-pin")
+    public ResponseEntity<?> setTransactionPin(@RequestBody Map<String, String> request,
+                                               HttpServletRequest httpRequest) {
+        String authenticatedEmail = (String) httpRequest.getAttribute("userEmail");
+        if (authenticatedEmail == null || authenticatedEmail.trim().isEmpty()) {
+            return ResponseEntity.status(401).body("Unauthorized! Please log in again.");
+        }
+
+        String accountPassword = request.get("accountPassword");
+        String pin = request.get("pin") != null ? request.get("pin").trim() : "";
+
+        if (accountPassword == null || accountPassword.isEmpty()) {
+            return ResponseEntity.badRequest().body("Account password is required to set or change PIN!");
+        }
+        if (!pin.matches("\\d{4}")) {
+            return ResponseEntity.badRequest().body("Transaction PIN must be exactly 4 digits (0-9)!");
+        }
+
+        Optional<User> userOptional = userRepository.findByEmail(authenticatedEmail);
+        if (userOptional.isEmpty()) {
+            return ResponseEntity.status(404).body("User not found!");
+        }
+
+        User user = userOptional.get();
+        if (!passwordEncoder.matches(accountPassword, user.getPassword())) {
+            return ResponseEntity.status(401).body("Account password is incorrect!");
+        }
+
+        user.setTransactionPin(passwordEncoder.encode(pin));
+        userRepository.save(user);
+
+        return ResponseEntity.ok("4-digit Transaction PIN saved securely!");
+    }
+
+    // 5. Change Password API (Strict JWT Ownership Check)
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(@RequestBody Map<String, String> request,
                                             HttpServletRequest httpRequest) {
-        // Always read user identity from verified JWT token, never trust request body email
         String authenticatedEmail = (String) httpRequest.getAttribute("userEmail");
         if (authenticatedEmail == null || authenticatedEmail.trim().isEmpty()) {
             return ResponseEntity.status(401).body("Unauthorized! Please log in again.");
@@ -119,7 +183,7 @@ public class UserController {
         return ResponseEntity.ok("Password updated successfully!");
     }
 
-    // 4. Forgot Password API (Email + Account Number verification)
+    // 6. Forgot Password API (Email + Account Number verification)
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
         String email = request.get("email");
