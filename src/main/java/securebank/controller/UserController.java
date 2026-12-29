@@ -1,8 +1,9 @@
 package securebank.controller;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import securebank.model.Account;
 import securebank.model.User;
@@ -41,12 +42,13 @@ public class UserController {
         if (user.getPassword() == null || user.getPassword().length() < 6) {
             return ResponseEntity.badRequest().body("Password must be at least 6 characters long!");
         }
-        Optional<User> existingUser = userRepository.findByEmail(user.getEmail());
+        Optional<User> existingUser = userRepository.findByEmail(user.getEmail().trim());
         if (existingUser.isPresent()) {
             return ResponseEntity.badRequest().body("Email is already registered!");
         }
-        String encryptedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(encryptedPassword);
+        user.setEmail(user.getEmail().trim());
+        user.setFullName(user.getFullName().trim());
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = userRepository.save(user);
         return ResponseEntity.ok(savedUser);
     }
@@ -54,8 +56,11 @@ public class UserController {
     // 2. Login API
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User loginRequest) {
-        Optional<User> userOptional = userRepository.findByEmail(loginRequest.getEmail());
+        if (loginRequest.getEmail() == null || loginRequest.getPassword() == null) {
+            return ResponseEntity.badRequest().body("Email and password are required!");
+        }
 
+        Optional<User> userOptional = userRepository.findByEmail(loginRequest.getEmail().trim());
         if (userOptional.isEmpty()) {
             return ResponseEntity.status(401).body("User not found! Please sign up first.");
         }
@@ -77,16 +82,19 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    // 3. Change Password API (Logged-in users ke liye)
+    // 3. Change Password API (Strict JWT Ownership Check)
     @PostMapping("/change-password")
-    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> request) {
-        String email = request.get("email");
+    public ResponseEntity<?> changePassword(@RequestBody Map<String, String> request,
+                                            HttpServletRequest httpRequest) {
+        // Always read user identity from verified JWT token, never trust request body email
+        String authenticatedEmail = (String) httpRequest.getAttribute("userEmail");
+        if (authenticatedEmail == null || authenticatedEmail.trim().isEmpty()) {
+            return ResponseEntity.status(401).body("Unauthorized! Please log in again.");
+        }
+
         String currentPassword = request.get("currentPassword");
         String newPassword = request.get("newPassword");
 
-        if (email == null || email.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Email is required!");
-        }
         if (currentPassword == null || currentPassword.isEmpty()) {
             return ResponseEntity.badRequest().body("Current password is required!");
         }
@@ -94,7 +102,7 @@ public class UserController {
             return ResponseEntity.badRequest().body("New password must be at least 6 characters long!");
         }
 
-        Optional<User> userOptional = userRepository.findByEmail(email);
+        Optional<User> userOptional = userRepository.findByEmail(authenticatedEmail);
         if (userOptional.isEmpty()) {
             return ResponseEntity.status(404).body("User not found!");
         }
