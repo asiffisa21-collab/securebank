@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -47,7 +47,7 @@
                 Banking that puts your security first.
             </h1>
             <p class="auth-subcopy">
-                Move money in seconds, protect every transaction with a 4-digit PIN, and track high-value approvals in real time.
+                Move money in seconds, protect every transaction with a 4-digit PIN, and safeguard high-value &amp; Senior Citizen accounts with real-time approvals.
             </p>
 
             <!-- 3D Glassmorphism Virtual Debit Card Preview -->
@@ -69,7 +69,7 @@
                 <div class="vc-bottom">
                     <div>
                         <span class="vc-meta-label">TWO-LAYER PROTECTION</span>
-                        <div class="vc-meta-val">4-Digit PIN + Admin Controls</div>
+                        <div class="vc-meta-val">4-Digit PIN + Senior Shield</div>
                     </div>
                     <div class="vc-network">
                         <span class="net-circle c1"></span>
@@ -89,13 +89,13 @@
                     <span class="feat-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     </span>
-                    Instant deposits up to &#8377;10,000 &amp; Admin approval above &#8377;10,000
+                    Smart Bank Admin approvals &amp; automatic Senior Citizen (55+) protection
                 </li>
                 <li>
                     <span class="feat-icon">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     </span>
-                    &#8377;1,00,000 daily transfer limit with live passbook &amp; CSV export
+                    Live passbook with remarks, IST timestamps, CSV &amp; printable PDF statements
                 </li>
             </ul>
         </div>
@@ -142,7 +142,7 @@
                 <p id="message" class="status-msg"></p>
             </div>
 
-            <!-- 1B. SIGNUP PANEL -->
+            <!-- 1B. SIGNUP PANEL (Includes DOB, Address & Area PIN Code) -->
             <div id="signup-box" class="slide-panel">
                 <form id="signup-form" novalidate>
                     <div class="field">
@@ -153,6 +153,22 @@
                     <div class="field">
                         <label for="signup-email">Email address</label>
                         <input type="email" id="signup-email" placeholder="rahul@example.com" autocomplete="email" required>
+                    </div>
+
+                    <div class="field-row-2">
+                        <div class="field">
+                            <label for="signup-dob">Date of birth</label>
+                            <input type="date" id="signup-dob" required>
+                        </div>
+                        <div class="field">
+                            <label for="signup-pincode">Area PIN code</label>
+                            <input type="text" id="signup-pincode" placeholder="e.g. 500001" inputmode="numeric" maxlength="6" pattern="\d{6}" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="signup-address">Residential address</label>
+                        <input type="text" id="signup-address" placeholder="House No., Street, City, State" autocomplete="street-address" required>
                     </div>
 
                     <div class="field">
@@ -241,6 +257,7 @@
                 </div>
                 <span class="dash-brand-name">SecureBank</span>
                 <span class="jwt-badge"><span class="pulse-dot"></span>JWT Secured</span>
+                <span class="senior-role-badge" id="senior-role-badge" style="display: none;">SENIOR SHIELD 55+</span>
                 <span class="admin-role-badge" id="admin-role-badge" style="display: none;">BANK ADMIN</span>
             </div>
 
@@ -259,6 +276,7 @@
                         <div class="profile-dropdown-header">
                             <div class="pd-name" id="dropdown-user-name">User</div>
                             <div class="pd-email" id="dropdown-user-email">user@example.com</div>
+                            <div class="pd-kyc" id="dropdown-user-kyc" style="display: none;"></div>
                         </div>
                         <div class="profile-dropdown-divider"></div>
                         <button type="button" class="pd-item" id="menu-set-pin-btn">
@@ -282,7 +300,7 @@
 
     <main class="dashboard-wrapper">
 
-        <!-- PIN Setup Warning Banner (Shown only until user sets 4-digit PIN) -->
+        <!-- PIN Setup Warning Banner (Shown until user sets 4-digit PIN) -->
         <section class="pin-alert-banner" id="pin-setup-banner" style="display: none;">
             <div class="pin-alert-left">
                 <div class="pin-alert-icon">
@@ -298,12 +316,23 @@
             </button>
         </section>
 
+        <!-- Senior Citizen Protection Info Banner (Visible only for Age > 55) -->
+        <section class="senior-banner" id="senior-protection-banner" style="display: none;">
+            <div class="senior-banner-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <div>
+                <strong>Senior Citizen Extra Security Active (Age 55+)</strong>
+                <p>Enhanced limits protect your account: Deposits &amp; Withdrawals above <strong>&#8377;10,000</strong> and single Transfers above <strong>&#8377;25,000</strong> require Bank Admin approval. Daily transfer limit is <strong>&#8377;50,000/day</strong>.</p>
+            </div>
+        </section>
+
         <!-- BANK ADMIN APPROVAL PANEL (Visible ONLY to fisa@gmail.com) -->
         <section class="card admin-panel-card" id="admin-approvals-section" style="display: none;">
             <div class="section-head-row">
                 <div>
                     <p class="eyebrow-tag admin-eyebrow">BANK ADMIN CONTROL</p>
-                    <h3 class="section-title">Pending High-Value Deposit Approvals (&gt; &#8377;10,000)</h3>
+                    <h3 class="section-title">Pending Transaction Approvals</h3>
                 </div>
                 <button type="button" id="refresh-admin-btn" class="btn-outline-sm">Refresh Queue</button>
             </div>
@@ -313,15 +342,15 @@
                     <thead>
                     <tr>
                         <th>Customer</th>
-                        <th>Account Number</th>
+                        <th>Type &amp; Details</th>
                         <th>Amount (&#8377;)</th>
-                        <th>Requested At</th>
+                        <th>Requested At (IST)</th>
                         <th>Action</th>
                     </tr>
                     </thead>
                     <tbody id="admin-pending-list">
                     <tr>
-                        <td colspan="5" class="empty-row">No pending high-value deposits right now.</td>
+                        <td colspan="5" class="empty-row">No pending approval requests right now.</td>
                     </tr>
                     </tbody>
                 </table>
@@ -427,7 +456,7 @@
                 </div>
                 <div class="action-text">
                     <strong>Withdraw Money</strong>
-                    <span>4-digit PIN protected</span>
+                    <span id="withdraw-tile-sub">4-digit PIN protected</span>
                 </div>
                 <span class="action-arrow">&rarr;</span>
             </button>
@@ -438,7 +467,7 @@
                 </div>
                 <div class="action-text">
                     <strong>Transfer Money</strong>
-                    <span>Limit: &#8377;1,00,000 / day</span>
+                    <span id="transfer-tile-sub">Limit: &#8377;1,00,000 / day</span>
                 </div>
                 <span class="action-arrow">&rarr;</span>
             </button>
@@ -455,21 +484,22 @@
             </button>
         </section>
 
-        <!-- Customer's Own Deposit Requests Status (Shown only if user has requests) -->
+        <!-- Customer's Own Approval Requests Status -->
         <section class="card" id="my-deposit-requests-section" style="display: none;">
             <div class="section-head-row">
                 <div>
-                    <p class="eyebrow-tag">HIGH-VALUE DEPOSITS (&gt; &#8377;10,000)</p>
-                    <h3 class="section-title">Deposit Approval Status</h3>
+                    <p class="eyebrow-tag">ADMIN APPROVAL TRACKER</p>
+                    <h3 class="section-title">Approval Request Status</h3>
                 </div>
             </div>
             <div class="table-wrap">
                 <table>
                     <thead>
                     <tr>
+                        <th>Type &amp; Details</th>
                         <th>Amount (&#8377;)</th>
                         <th>Status</th>
-                        <th>Requested At</th>
+                        <th>Requested At (IST)</th>
                     </tr>
                     </thead>
                     <tbody id="my-deposit-requests-list"></tbody>
@@ -505,6 +535,10 @@
                         <button type="button" class="amount-chip" data-target="deposit-amount" data-value="15000">+&#8377;15,000</button>
                     </div>
                     <div class="field">
+                        <label for="deposit-remark">Remark / Note (Optional)</label>
+                        <input type="text" id="deposit-remark" placeholder="e.g. Salary, Savings deposit" maxlength="150" autocomplete="off">
+                    </div>
+                    <div class="field">
                         <label for="deposit-pin">4-Digit Transaction PIN</label>
                         <div class="pw-wrap">
                             <input type="password" id="deposit-pin" class="pin-input" placeholder="&bull;&bull;&bull;&bull;" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="new-password" required>
@@ -520,6 +554,9 @@
 
             <!-- Withdraw Panel -->
             <div id="withdraw-panel" class="drawer-panel">
+                <div class="info-callout" id="withdraw-callout">
+                    Enter your 4-digit Transaction PIN to authorize an instant withdrawal.
+                </div>
                 <form id="withdraw-form" autocomplete="off">
                     <div class="field">
                         <label for="withdraw-amount">Withdraw Amount (&#8377;)</label>
@@ -530,6 +567,10 @@
                         <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="1000">+&#8377;1,000</button>
                         <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="2000">+&#8377;2,000</button>
                         <button type="button" class="amount-chip" data-target="withdraw-amount" data-value="5000">+&#8377;5,000</button>
+                    </div>
+                    <div class="field">
+                        <label for="withdraw-remark">Remark / Note (Optional)</label>
+                        <input type="text" id="withdraw-remark" placeholder="e.g. ATM cash, Groceries" maxlength="150" autocomplete="off">
                     </div>
                     <div class="field">
                         <label for="withdraw-pin">4-Digit Transaction PIN</label>
@@ -547,7 +588,7 @@
 
             <!-- Transfer Panel -->
             <div id="transfer-panel" class="drawer-panel">
-                <div class="info-callout">
+                <div class="info-callout" id="transfer-callout">
                     Maximum transfer limit is <strong>&#8377;1,00,000 per day</strong>. 4-digit PIN required to authorize.
                 </div>
                 <form id="transfer-form" autocomplete="off">
@@ -564,6 +605,10 @@
                         <button type="button" class="amount-chip" data-target="transfer-amount" data-value="1000">+&#8377;1,000</button>
                         <button type="button" class="amount-chip" data-target="transfer-amount" data-value="5000">+&#8377;5,000</button>
                         <button type="button" class="amount-chip" data-target="transfer-amount" data-value="10000">+&#8377;10,000</button>
+                    </div>
+                    <div class="field">
+                        <label for="transfer-remark">Remark / Note (Optional)</label>
+                        <input type="text" id="transfer-remark" placeholder="e.g. House Rent, College Fees" maxlength="150" autocomplete="off">
                     </div>
                     <div class="field">
                         <label for="transfer-pin">4-Digit Transaction PIN</label>
@@ -654,7 +699,7 @@
                 </div>
 
                 <div class="history-controls">
-                    <input type="search" id="tx-search" class="control-input" placeholder="Search amount or type...">
+                    <input type="search" id="tx-search" class="control-input" placeholder="Search name, remark, amount...">
                     <select id="tx-filter" class="control-select">
                         <option value="ALL">All Transactions</option>
                         <option value="DEPOSIT">Deposits Only</option>
@@ -665,6 +710,10 @@
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Export CSV
                     </button>
+                    <button type="button" id="download-pdf-btn" class="btn-pdf-sm">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Download PDF
+                    </button>
                 </div>
             </div>
 
@@ -673,13 +722,14 @@
                     <thead>
                     <tr>
                         <th>Transaction Type</th>
+                        <th>Counterparty &amp; Remark</th>
                         <th>Amount (&#8377;)</th>
-                        <th>Date &amp; Time</th>
+                        <th>Date &amp; Time (IST)</th>
                     </tr>
                     </thead>
                     <tbody id="transaction-list">
                     <tr>
-                        <td colspan="3" class="empty-row">No transactions yet.</td>
+                        <td colspan="4" class="empty-row">No transactions yet.</td>
                     </tr>
                     </tbody>
                 </table>
@@ -689,6 +739,6 @@
     </main>
 </div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

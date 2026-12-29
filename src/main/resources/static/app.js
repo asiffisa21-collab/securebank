@@ -26,6 +26,7 @@ const navUserNameEl = document.getElementById("nav-user-name");
 const navUserInitialsEl = document.getElementById("nav-user-initials");
 const dropdownUserNameEl = document.getElementById("dropdown-user-name");
 const dropdownUserEmailEl = document.getElementById("dropdown-user-email");
+const dropdownUserKycEl = document.getElementById("dropdown-user-kyc");
 const cardHolderNameEl = document.getElementById("card-holder-name");
 const accountNumberEl = document.getElementById("account-number");
 const cardAccountNumberEl = document.getElementById("card-account-number");
@@ -42,7 +43,15 @@ const menuSetPinBtn = document.getElementById("menu-set-pin-btn");
 const menuPinLabel = document.getElementById("menu-pin-label");
 const tilePinSubtitle = document.getElementById("tile-pin-subtitle");
 const menuChangePasswordBtn = document.getElementById("menu-change-password-btn");
+
 const pinSetupBanner = document.getElementById("pin-setup-banner");
+const seniorRoleBadge = document.getElementById("senior-role-badge");
+const seniorProtectionBanner = document.getElementById("senior-protection-banner");
+const withdrawTileSub = document.getElementById("withdraw-tile-sub");
+const transferTileSub = document.getElementById("transfer-tile-sub");
+const withdrawCallout = document.getElementById("withdraw-callout");
+const transferCallout = document.getElementById("transfer-callout");
+
 const adminRoleBadge = document.getElementById("admin-role-badge");
 const adminApprovalsSection = document.getElementById("admin-approvals-section");
 const adminPendingListEl = document.getElementById("admin-pending-list");
@@ -62,16 +71,63 @@ const changePasswordForm = document.getElementById("change-password-form");
 const transactionListEl = document.getElementById("transaction-list");
 
 let currentUserId = null;
+let currentUserProfile = null;
 let currentAccountNumber = null;
 let currentBalanceValue = 0;
 let currentUserHasPin = false;
 let currentUserIsAdmin = false;
+let currentUserIsSenior = false;
 let isBalanceHidden = false;
 let allTransactions = [];
 
 // =========================================================
-// UI HELPERS
+// UI & FORMATTING HELPERS (IST Timezone + Safe HTML Escaping)
 // =========================================================
+function escapeHtml(text) {
+    if (text === null || text === undefined) return "";
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+// Always format timestamps strictly in Indian Standard Time (Asia/Kolkata)
+function formatIST(timestamp) {
+    if (!timestamp) return "-";
+    let str = String(timestamp).trim();
+    const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(str);
+    if (!hasZone) {
+        // Backend stores LocalDateTime.now(Asia/Kolkata); attach +05:30 so browser never shifts it
+        str = str.replace(/(\.\d{3})\d+$/, "$1") + "+05:30";
+    }
+    const date = new Date(str);
+    if (isNaN(date.getTime())) return String(timestamp);
+
+    return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    }) + " IST";
+}
+
+function getCurrentISTString() {
+    return new Date().toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    }) + " IST";
+}
+
 function showToast(text, isSuccess = true) {
     const container = document.getElementById("toast-container");
     if (!container) return;
@@ -90,7 +146,7 @@ function showToast(text, isSuccess = true) {
         setTimeout(function () {
             toast.remove();
         }, 260);
-    }, 4000);
+    }, 4200);
 }
 
 function setStatusMsg(el, text, isSuccess) {
@@ -131,7 +187,7 @@ function updateBalanceDisplay() {
     }
 }
 
-function updatePinAndAdminUI() {
+function updateRoleAndSecurityUI() {
     if (pinSetupBanner) {
         pinSetupBanner.style.display = currentUserHasPin ? "none" : "flex";
     }
@@ -147,9 +203,52 @@ function updatePinAndAdminUI() {
     if (adminApprovalsSection) {
         adminApprovalsSection.style.display = currentUserIsAdmin ? "block" : "none";
     }
+    if (seniorRoleBadge) {
+        seniorRoleBadge.style.display = currentUserIsSenior ? "inline-flex" : "none";
+    }
+    if (seniorProtectionBanner) {
+        seniorProtectionBanner.style.display = currentUserIsSenior ? "flex" : "none";
+    }
+
+    // Dynamic limits text for Senior Citizen (Age > 55) vs Standard users
+    if (withdrawTileSub) {
+        withdrawTileSub.textContent = currentUserIsSenior
+            ? "≤ ₹10k instant • > ₹10k approval"
+            : "4-digit PIN protected";
+    }
+    if (transferTileSub) {
+        transferTileSub.textContent = currentUserIsSenior
+            ? "Limit: ₹50,000 / day (55+)"
+            : "Limit: ₹1,00,000 / day";
+    }
+    if (withdrawCallout) {
+        withdrawCallout.innerHTML = currentUserIsSenior
+            ? "<strong>Senior Citizen Protection (55+):</strong> Withdrawals up to <strong>&#8377;10,000</strong> are instant with your 4-digit PIN. Above <strong>&#8377;10,000</strong> requires Bank Admin approval."
+            : "Enter your 4-digit Transaction PIN to authorize an instant withdrawal.";
+    }
+    if (transferCallout) {
+        transferCallout.innerHTML = currentUserIsSenior
+            ? "<strong>Senior Citizen Protection (55+):</strong> Transfers above <strong>&#8377;25,000</strong> require Bank Admin approval. Daily limit is <strong>&#8377;50,000/day</strong>."
+            : "Maximum transfer limit is <strong>&#8377;1,00,000 per day</strong>. 4-digit PIN required to authorize.";
+    }
 }
 
-// Keep PIN fields strictly 4 numeric digits
+// Prevent future DOB selection on signup
+const signupDobInput = document.getElementById("signup-dob");
+if (signupDobInput) {
+    const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    signupDobInput.setAttribute("max", todayIST);
+}
+
+// Keep Area PIN code strictly 6 numeric digits
+const signupPinCodeInput = document.getElementById("signup-pincode");
+if (signupPinCodeInput) {
+    signupPinCodeInput.addEventListener("input", function () {
+        signupPinCodeInput.value = signupPinCodeInput.value.replace(/\D/g, "").slice(0, 6);
+    });
+}
+
+// Keep Transaction PIN fields strictly 4 numeric digits
 document.querySelectorAll(".pin-input").forEach(function (input) {
     input.addEventListener("input", function () {
         input.value = input.value.replace(/\D/g, "").slice(0, 4);
@@ -302,23 +401,40 @@ document.addEventListener("keydown", function (event) {
 // JWT SESSION HELPERS
 // =========================================================
 function populateUserUI(user) {
+    currentUserProfile = user;
     userNameEl.textContent = user.fullName;
     if (navUserNameEl) navUserNameEl.textContent = user.fullName;
     if (navUserInitialsEl) navUserInitialsEl.textContent = getInitials(user.fullName);
     if (dropdownUserNameEl) dropdownUserNameEl.textContent = user.fullName;
     if (dropdownUserEmailEl) dropdownUserEmailEl.textContent = user.email || "";
     if (cardHolderNameEl) cardHolderNameEl.textContent = user.fullName.toUpperCase();
+
+    if (dropdownUserKycEl) {
+        const kycParts = [];
+        if (user.dateOfBirth) kycParts.push("DOB: " + user.dateOfBirth);
+        if (user.areaPinCode) kycParts.push("PIN: " + user.areaPinCode);
+        if (kycParts.length > 0) {
+            dropdownUserKycEl.textContent = kycParts.join(" • ");
+            dropdownUserKycEl.style.display = "block";
+        } else {
+            dropdownUserKycEl.style.display = "none";
+        }
+    }
+
     currentUserHasPin = Boolean(user.hasPin);
     currentUserIsAdmin = Boolean(user.isAdmin);
-    updatePinAndAdminUI();
+    currentUserIsSenior = Boolean(user.isSeniorCitizen);
+    updateRoleAndSecurityUI();
 }
 
 function clearSessionAndShowLogin(noticeText) {
     currentUserId = null;
+    currentUserProfile = null;
     currentAccountNumber = null;
     currentBalanceValue = 0;
     currentUserHasPin = false;
     currentUserIsAdmin = false;
+    currentUserIsSenior = false;
     isBalanceHidden = false;
     allTransactions = [];
     localStorage.removeItem("secureBankUser");
@@ -341,6 +457,8 @@ function clearSessionAndShowLogin(noticeText) {
     if (adminApprovalsSection) adminApprovalsSection.style.display = "none";
     if (myDepositReqSection) myDepositReqSection.style.display = "none";
     if (pinSetupBanner) pinSetupBanner.style.display = "none";
+    if (seniorProtectionBanner) seniorProtectionBanner.style.display = "none";
+    if (seniorRoleBadge) seniorRoleBadge.style.display = "none";
     if (adminRoleBadge) adminRoleBadge.style.display = "none";
 
     const txSearch = document.getElementById("tx-search");
@@ -392,7 +510,7 @@ async function refreshCurrentUserProfile() {
             }
         }
     } catch (err) {
-        // Silently ignore network hiccup on refresh
+        // Ignore transient network hiccup on refresh
     }
 }
 
@@ -432,7 +550,7 @@ function showAuthPanel(panelName) {
         signupBox.classList.add("active-panel");
         authEyebrow.textContent = "GET STARTED";
         authHeading.textContent = "Create your account";
-        authSubtext.textContent = "Open your digital banking profile with instant access.";
+        authSubtext.textContent = "Complete your KYC details to open your digital banking account.";
     } else if (panelName === "forgot") {
         authTabsWrap.style.display = "none";
         forgotBox.classList.add("active-panel");
@@ -448,18 +566,37 @@ document.getElementById("open-forgot-btn").addEventListener("click", function ()
 document.getElementById("back-to-login-btn").addEventListener("click", function () { showAuthPanel("login"); });
 
 // =========================================================
-// 1. SIGN UP
+// 1. SIGN UP (Includes DOB, Address & Area PIN Code)
 // =========================================================
 signupForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const fullName = document.getElementById("signup-name").value.trim();
     const email = document.getElementById("signup-email").value.trim();
+    const dateOfBirth = document.getElementById("signup-dob").value;
+    const areaPinCode = document.getElementById("signup-pincode").value.trim();
+    const address = document.getElementById("signup-address").value.trim();
     const password = document.getElementById("signup-password").value;
     const btn = document.getElementById("signup-submit-btn");
 
-    if (!fullName || !email || password.length < 6) {
-        setStatusMsg(signupMessage, "Please fill all fields (password min 6 characters).", false);
+    if (!fullName || !email) {
+        setStatusMsg(signupMessage, "Full name and email address are required.", false);
+        return;
+    }
+    if (!dateOfBirth) {
+        setStatusMsg(signupMessage, "Please select your date of birth.", false);
+        return;
+    }
+    if (!/^\d{6}$/.test(areaPinCode)) {
+        setStatusMsg(signupMessage, "Area PIN code must be exactly 6 digits.", false);
+        return;
+    }
+    if (!address) {
+        setStatusMsg(signupMessage, "Residential address is required.", false);
+        return;
+    }
+    if (password.length < 6) {
+        setStatusMsg(signupMessage, "Password must be at least 6 characters long.", false);
         return;
     }
 
@@ -468,7 +605,14 @@ signupForm.addEventListener("submit", async function (event) {
         const response = await fetch("/api/users/signup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fullName, email, password })
+            body: JSON.stringify({
+                fullName,
+                email,
+                dateOfBirth,
+                address,
+                areaPinCode,
+                password
+            })
         });
 
         if (response.ok) {
@@ -521,6 +665,11 @@ loginForm.addEventListener("submit", async function (event) {
                 id: data.id,
                 fullName: data.fullName,
                 email: data.email,
+                dateOfBirth: data.dateOfBirth || null,
+                address: data.address || null,
+                areaPinCode: data.areaPinCode || null,
+                age: data.age || null,
+                isSeniorCitizen: Boolean(data.isSeniorCitizen),
                 hasPin: Boolean(data.hasPin),
                 isAdmin: Boolean(data.isAdmin)
             };
@@ -595,7 +744,7 @@ forgotForm.addEventListener("submit", async function (event) {
 });
 
 // =========================================================
-// 4. LOAD ACCOUNT, PASSBOOK, DEPOSIT REQUESTS & ADMIN QUEUE
+// 4. LOAD ACCOUNT, PASSBOOK, APPROVAL REQUESTS & ADMIN QUEUE
 // =========================================================
 async function loadAccount(userId) {
     try {
@@ -621,7 +770,7 @@ async function loadAccount(userId) {
             createAccountBtn.style.display = "inline-flex";
             allTransactions = [];
             updateTransactionStats();
-            transactionListEl.innerHTML = '<tr><td colspan="3" class="empty-row">Open a bank account above to start transacting.</td></tr>';
+            transactionListEl.innerHTML = '<tr><td colspan="4" class="empty-row">Open a bank account above to start transacting.</td></tr>';
         }
     } catch (err) {
         showToast("Failed to load account details.", false);
@@ -635,6 +784,21 @@ async function loadTransactions(accountNumber) {
         updateTransactionStats();
         renderTransactions();
     }
+}
+
+function buildRequestDetailsHTML(req) {
+    const reqType = (req.requestType || "DEPOSIT").toUpperCase();
+    const typeClass = reqType.toLowerCase();
+    let detailText = "Account: " + escapeHtml(req.accountNumber);
+    if (reqType === "TRANSFER" && req.toAccountNumber) {
+        detailText = escapeHtml(req.accountNumber) + " &rarr; " + escapeHtml(req.toAccountNumber);
+    }
+    const remarkHtml = req.remark
+        ? '<div class="tx-remark">Note: ' + escapeHtml(req.remark) + "</div>"
+        : "";
+
+    return '<div><span class="req-type-pill ' + typeClass + '">' + escapeHtml(reqType) + "</span>" +
+        '<span class="tx-counterparty">' + detailText + "</span></div>" + remarkHtml;
 }
 
 async function loadMyDepositRequests() {
@@ -653,16 +817,17 @@ async function loadMyDepositRequests() {
 
         requests.forEach(function (req) {
             const row = document.createElement("tr");
-            const dateText = new Date(req.requestedAt).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
+            const dateText = formatIST(req.requestedAt);
             const statusLower = (req.status || "PENDING").toLowerCase();
+            const isDeposit = (req.requestType || "DEPOSIT").toUpperCase() === "DEPOSIT";
+            const amtClass = isDeposit ? "amount-credit" : "amount-debit";
+            const sign = isDeposit ? "+" : "-";
 
             row.innerHTML =
-                '<td class="amount-credit">+&#8377;' + formatINR(req.amount) + "</td>" +
-                '<td><span class="status-pill ' + statusLower + '">' + req.status + "</span></td>" +
-                "<td>" + dateText + "</td>";
+                "<td>" + buildRequestDetailsHTML(req) + "</td>" +
+                '<td class="' + amtClass + '">' + sign + "&#8377;" + formatINR(req.amount) + "</td>" +
+                '<td><span class="status-pill ' + escapeHtml(statusLower) + '">' + escapeHtml(req.status) + "</span></td>" +
+                "<td>" + escapeHtml(dateText) + "</td>";
             myDepositReqListEl.appendChild(row);
         });
     } catch (err) {
@@ -679,27 +844,24 @@ async function loadAdminPendingDeposits() {
 
         adminPendingListEl.innerHTML = "";
         if (!pendingList || pendingList.length === 0) {
-            adminPendingListEl.innerHTML = '<tr><td colspan="5" class="empty-row">No pending high-value deposits right now.</td></tr>';
+            adminPendingListEl.innerHTML = '<tr><td colspan="5" class="empty-row">No pending approval requests right now.</td></tr>';
             return;
         }
 
         pendingList.forEach(function (req) {
             const row = document.createElement("tr");
-            const dateText = new Date(req.requestedAt).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
+            const dateText = formatIST(req.requestedAt);
+            const isDeposit = (req.requestType || "DEPOSIT").toUpperCase() === "DEPOSIT";
 
             const nameTd = document.createElement("td");
             nameTd.textContent = req.userName;
 
-            const accTd = document.createElement("td");
-            accTd.innerHTML = "<strong></strong>";
-            accTd.querySelector("strong").textContent = req.accountNumber;
+            const detailsTd = document.createElement("td");
+            detailsTd.innerHTML = buildRequestDetailsHTML(req);
 
             const amtTd = document.createElement("td");
-            amtTd.className = "amount-credit";
-            amtTd.innerHTML = "+&#8377;" + formatINR(req.amount);
+            amtTd.className = isDeposit ? "amount-credit" : "amount-debit";
+            amtTd.innerHTML = (isDeposit ? "+" : "-") + "&#8377;" + formatINR(req.amount);
 
             const dateTd = document.createElement("td");
             dateTd.textContent = dateText;
@@ -729,7 +891,7 @@ async function loadAdminPendingDeposits() {
             actionTd.appendChild(btnWrap);
 
             row.appendChild(nameTd);
-            row.appendChild(accTd);
+            row.appendChild(detailsTd);
             row.appendChild(amtTd);
             row.appendChild(dateTd);
             row.appendChild(actionTd);
@@ -779,6 +941,15 @@ function updateTransactionStats() {
     if (statCountEl) statCountEl.textContent = String(allTransactions.length);
 }
 
+function getDefaultCounterparty(tx) {
+    if (tx.counterparty && tx.counterparty.trim()) return tx.counterparty.trim();
+    if (tx.type === "DEPOSIT") return "Self Deposit";
+    if (tx.type === "WITHDRAW") return "Self Withdrawal";
+    if (tx.type === "TRANSFER_SENT") return "Outgoing Transfer";
+    if (tx.type === "TRANSFER_RECEIVED") return "Incoming Transfer";
+    return "-";
+}
+
 function getFilteredTransactions() {
     const filterEl = document.getElementById("tx-filter");
     const searchEl = document.getElementById("tx-search");
@@ -797,9 +968,15 @@ function getFilteredTransactions() {
         if (!query) return true;
 
         const label = tx.type.replace("_", " ").toLowerCase();
+        const counterparty = getDefaultCounterparty(tx).toLowerCase();
+        const remark = (tx.remark || "").toLowerCase();
         const amountStr = String(tx.amount);
-        const dateStr = new Date(tx.timestamp).toLocaleString().toLowerCase();
-        return label.includes(query) || amountStr.includes(query) || dateStr.includes(query);
+        const dateStr = formatIST(tx.timestamp).toLowerCase();
+        return label.includes(query)
+            || counterparty.includes(query)
+            || remark.includes(query)
+            || amountStr.includes(query)
+            || dateStr.includes(query);
     });
 }
 
@@ -808,16 +985,13 @@ function renderTransactions() {
     transactionListEl.innerHTML = "";
 
     if (transactions.length === 0) {
-        transactionListEl.innerHTML = '<tr><td colspan="3" class="empty-row">No matching transactions found.</td></tr>';
+        transactionListEl.innerHTML = '<tr><td colspan="4" class="empty-row">No matching transactions found.</td></tr>';
         return;
     }
 
     transactions.forEach(function (tx) {
         const row = document.createElement("tr");
-        const dateText = new Date(tx.timestamp).toLocaleString("en-IN", {
-            dateStyle: "medium",
-            timeStyle: "short"
-        });
+        const dateText = formatIST(tx.timestamp);
 
         const isCredit = tx.type === "DEPOSIT" || tx.type === "TRANSFER_RECEIVED";
         const badgeClass = isCredit ? "tx-badge credit" : "tx-badge debit";
@@ -825,17 +999,24 @@ function renderTransactions() {
         const sign = isCredit ? "+" : "-";
         const arrow = isCredit ? "&#8595;" : "&#8593;";
         const label = tx.type.replace("_", " ");
+        const counterpartyText = getDefaultCounterparty(tx);
+        const remarkHtml = tx.remark
+            ? '<div class="tx-remark">Note: ' + escapeHtml(tx.remark) + "</div>"
+            : "";
 
         row.innerHTML =
-            '<td><span class="' + badgeClass + '">' + arrow + " " + label + "</span></td>" +
+            '<td><span class="' + badgeClass + '">' + arrow + " " + escapeHtml(label) + "</span></td>" +
+            '<td><div class="tx-counterparty">' + escapeHtml(counterpartyText) + "</div>" + remarkHtml + "</td>" +
             '<td class="' + amountClass + '">' + sign + "&#8377;" + formatINR(tx.amount) + "</td>" +
-            "<td>" + dateText + "</td>";
+            "<td>" + escapeHtml(dateText) + "</td>";
 
         transactionListEl.appendChild(row);
     });
 }
 
-// Filter, Search & CSV Export
+// =========================================================
+// 4.5 FILTER, SEARCH, CSV EXPORT & PRINTABLE PDF STATEMENT
+// =========================================================
 const txFilterEl = document.getElementById("tx-filter");
 if (txFilterEl) txFilterEl.addEventListener("change", renderTransactions);
 
@@ -851,13 +1032,15 @@ if (downloadCsvBtn) {
             return;
         }
 
-        let csvContent = "Type,Amount (INR),Date & Time\n";
+        let csvContent = "Type,Counterparty,Remark,Amount (INR),Date & Time (IST)\n";
         list.forEach(function (tx) {
             const label = tx.type.replace("_", " ");
+            const counterparty = getDefaultCounterparty(tx).replace(/"/g, '""');
+            const remark = (tx.remark || "-").replace(/"/g, '""');
             const isCredit = tx.type === "DEPOSIT" || tx.type === "TRANSFER_RECEIVED";
             const signedAmount = (isCredit ? "+" : "-") + Number(tx.amount).toFixed(2);
-            const dateText = new Date(tx.timestamp).toLocaleString();
-            csvContent += '"' + label + '","' + signedAmount + '","' + dateText + '"\n';
+            const dateText = formatIST(tx.timestamp);
+            csvContent += '"' + label + '","' + counterparty + '","' + remark + '","' + signedAmount + '","' + dateText + '"\n';
         });
 
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -869,6 +1052,114 @@ if (downloadCsvBtn) {
         URL.revokeObjectURL(url);
 
         showToast("Statement CSV downloaded!", true);
+    });
+}
+
+const downloadPdfBtn = document.getElementById("download-pdf-btn");
+if (downloadPdfBtn) {
+    downloadPdfBtn.addEventListener("click", function () {
+        const list = getFilteredTransactions();
+        if (!currentAccountNumber) {
+            showToast("Please open a bank account first!", false);
+            return;
+        }
+
+        const printWindow = window.open("", "_blank", "width=940,height=740");
+        if (!printWindow) {
+            showToast("Popup blocked! Please allow popups to download PDF statement.", false);
+            return;
+        }
+
+        let totalCredits = 0;
+        let totalDebits = 0;
+        let rowsHtml = "";
+
+        if (list.length === 0) {
+            rowsHtml = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">No transactions found for the selected filter.</td></tr>';
+        } else {
+            list.forEach(function (tx) {
+                const isCredit = tx.type === "DEPOSIT" || tx.type === "TRANSFER_RECEIVED";
+                if (isCredit) totalCredits += Number(tx.amount || 0);
+                else totalDebits += Number(tx.amount || 0);
+
+                const sign = isCredit ? "+" : "-";
+                const amtColor = isCredit ? "#15803d" : "#b91c1c";
+                const label = tx.type.replace("_", " ");
+                const counterparty = getDefaultCounterparty(tx);
+                const remark = tx.remark || "-";
+                const dateText = formatIST(tx.timestamp);
+
+                rowsHtml +=
+                    "<tr>" +
+                    "<td><strong>" + escapeHtml(label) + "</strong></td>" +
+                    "<td>" + escapeHtml(counterparty) + "</td>" +
+                    "<td>" + escapeHtml(remark) + "</td>" +
+                    '<td style="text-align:right;font-weight:700;color:' + amtColor + ';">' + sign + "&#8377;" + formatINR(tx.amount) + "</td>" +
+                    "<td>" + escapeHtml(dateText) + "</td>" +
+                    "</tr>";
+            });
+        }
+
+        const user = currentUserProfile || {};
+        const fullAddress = [user.address, user.areaPinCode ? "PIN: " + user.areaPinCode : ""]
+            .filter(Boolean)
+            .join(", ") || "Not Provided";
+
+        const statementHtml =
+            '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+            "<title>SecureBank Statement - " + escapeHtml(currentAccountNumber) + "</title>" +
+            "<style>" +
+            "body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;margin:0;padding:32px;background:#ffffff;}" +
+            ".hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0a192f;padding-bottom:16px;margin-bottom:22px;}" +
+            ".brand{font-size:24px;font-weight:800;color:#0a192f;letter-spacing:-0.02em;}" +
+            ".brand-sub{font-size:11px;letter-spacing:0.14em;color:#1d4ed8;font-weight:700;margin-top:2px;}" +
+            ".stmt-meta{text-align:right;font-size:12px;color:#475569;line-height:1.6;}" +
+            ".info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;font-size:13px;}" +
+            ".info-row{margin-bottom:6px;} .info-row span{color:#64748b;}" +
+            ".summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px;}" +
+            ".sum-box{border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;}" +
+            ".sum-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;}" +
+            ".sum-val{font-size:18px;font-weight:800;margin-top:4px;}" +
+            "table{width:100%;border-collapse:collapse;font-size:12.5px;}" +
+            "thead th{background:#0a192f;color:#ffffff;text-align:left;padding:10px;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;}" +
+            "tbody td{padding:10px;border-bottom:1px solid #e2e8f0;vertical-align:top;}" +
+            "tbody tr:nth-child(even){background:#f8fafc;}" +
+            ".footer{margin-top:28px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;display:flex;justify-content:space-between;}" +
+            ".print-bar{margin-bottom:18px;display:flex;justify-content:flex-end;gap:10px;}" +
+            ".print-btn{background:#1d4ed8;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}" +
+            "@media print{.print-bar{display:none;} body{padding:12px;}}" +
+            "</style></head><body>" +
+            '<div class="print-bar"><button class="print-btn" onclick="window.print()">Print / Save as PDF</button></div>' +
+            '<div class="hdr">' +
+            '<div><div class="brand">SecureBank</div><div class="brand-sub">OFFICIAL ACCOUNT STATEMENT</div></div>' +
+            '<div class="stmt-meta"><strong>Generated On:</strong> ' + escapeHtml(getCurrentISTString()) + "<br>" +
+            "<strong>Account No:</strong> " + escapeHtml(currentAccountNumber) + "</div></div>" +
+            '<div class="info-grid"><div>' +
+            '<div class="info-row"><span>Account Holder:</span> <strong>' + escapeHtml(user.fullName || "-") + "</strong></div>" +
+            '<div class="info-row"><span>Email:</span> ' + escapeHtml(user.email || "-") + "</div>" +
+            '<div class="info-row"><span>Date of Birth:</span> ' + escapeHtml(user.dateOfBirth || "Not Provided") + "</div>" +
+            "</div><div>" +
+            '<div class="info-row"><span>Address:</span> ' + escapeHtml(fullAddress) + "</div>" +
+            '<div class="info-row"><span>Account Tier:</span> ' + (currentUserIsSenior ? "<strong>Senior Citizen Shield (55+)</strong>" : "Standard Digital Savings") + "</div>" +
+            '<div class="info-row"><span>Total Records:</span> ' + list.length + "</div>" +
+            "</div></div>" +
+            '<div class="summary-grid">' +
+            '<div class="sum-box"><div class="sum-lbl">Available Balance</div><div class="sum-val">&#8377;' + formatINR(currentBalanceValue) + "</div></div>" +
+            '<div class="sum-box"><div class="sum-lbl">Total Credits (Shown)</div><div class="sum-val" style="color:#15803d;">+&#8377;' + formatINR(totalCredits) + "</div></div>" +
+            '<div class="sum-box"><div class="sum-lbl">Total Debits (Shown)</div><div class="sum-val" style="color:#b91c1c;">-&#8377;' + formatINR(totalDebits) + "</div></div>" +
+            "</div>" +
+            "<table><thead><tr><th>Type</th><th>Counterparty</th><th>Remark</th><th style=\"text-align:right;\">Amount (INR)</th><th>Date &amp; Time (IST)</th></tr></thead>" +
+            "<tbody>" + rowsHtml + "</tbody></table>" +
+            '<div class="footer"><span>This is a computer-generated statement from SecureBank Digital Banking.</span><span>All timestamps in IST (Asia/Kolkata)</span></div>' +
+            "</body></html>";
+
+        printWindow.document.open();
+        printWindow.document.write(statementHtml);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(function () {
+            printWindow.print();
+        }, 350);
     });
 }
 
@@ -922,7 +1213,7 @@ document.querySelectorAll(".amount-chip").forEach(function (chip) {
 });
 
 // =========================================================
-// 6. DEPOSIT, WITHDRAW, TRANSFER (All 4-Digit PIN Protected)
+// 6. DEPOSIT, WITHDRAW, TRANSFER (4-Digit PIN + Optional Remark)
 // =========================================================
 depositForm.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -932,6 +1223,7 @@ depositForm.addEventListener("submit", async function (event) {
     }
 
     const amount = Number(document.getElementById("deposit-amount").value);
+    const remark = document.getElementById("deposit-remark").value.trim();
     const pin = document.getElementById("deposit-pin").value.trim();
 
     if (!/^\d{4}$/.test(pin)) {
@@ -946,7 +1238,7 @@ depositForm.addEventListener("submit", async function (event) {
         const response = await authFetch("/api/accounts/deposit", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ accountNumber: currentAccountNumber, amount, pin })
+            body: JSON.stringify({ accountNumber: currentAccountNumber, amount, pin, remark })
         });
         const resultText = await response.text();
         if (response.ok) {
@@ -972,6 +1264,7 @@ withdrawForm.addEventListener("submit", async function (event) {
     }
 
     const amount = Number(document.getElementById("withdraw-amount").value);
+    const remark = document.getElementById("withdraw-remark").value.trim();
     const pin = document.getElementById("withdraw-pin").value.trim();
 
     if (!/^\d{4}$/.test(pin)) {
@@ -986,7 +1279,7 @@ withdrawForm.addEventListener("submit", async function (event) {
         const response = await authFetch("/api/accounts/withdraw", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ accountNumber: currentAccountNumber, amount, pin })
+            body: JSON.stringify({ accountNumber: currentAccountNumber, amount, pin, remark })
         });
         const resultText = await response.text();
         if (response.ok) {
@@ -994,6 +1287,8 @@ withdrawForm.addEventListener("submit", async function (event) {
             withdrawForm.reset();
             closeDrawer();
             loadAccount(currentUserId);
+            loadMyDepositRequests();
+            if (currentUserIsAdmin) loadAdminPendingDeposits();
         } else {
             showToast(resultText, false);
         }
@@ -1011,6 +1306,7 @@ transferForm.addEventListener("submit", async function (event) {
 
     const toAccountNumber = document.getElementById("transfer-to").value.trim();
     const amount = Number(document.getElementById("transfer-amount").value);
+    const remark = document.getElementById("transfer-remark").value.trim();
     const pin = document.getElementById("transfer-pin").value.trim();
 
     if (!/^\d{4}$/.test(pin)) {
@@ -1029,7 +1325,8 @@ transferForm.addEventListener("submit", async function (event) {
                 fromAccountNumber: currentAccountNumber,
                 toAccountNumber: toAccountNumber,
                 amount: amount,
-                pin: pin
+                pin: pin,
+                remark: remark
             })
         });
         const resultText = await response.text();
@@ -1038,6 +1335,8 @@ transferForm.addEventListener("submit", async function (event) {
             transferForm.reset();
             closeDrawer();
             loadAccount(currentUserId);
+            loadMyDepositRequests();
+            if (currentUserIsAdmin) loadAdminPendingDeposits();
         } else {
             showToast(resultText, false);
         }
@@ -1087,8 +1386,9 @@ if (setPinForm) {
                     const u = JSON.parse(stored);
                     u.hasPin = true;
                     localStorage.setItem("secureBankUser", JSON.stringify(u));
+                    currentUserProfile = u;
                 }
-                updatePinAndAdminUI();
+                updateRoleAndSecurityUI();
                 showToast(resultText, true);
                 resetAllSensitiveDrawerInputs();
                 closeDrawer();
@@ -1158,7 +1458,6 @@ const drawerTitles = {
 };
 
 function openDrawer(panelId) {
-    // If user tries to transact without setting PIN, redirect them to Set PIN panel
     if ((panelId === "deposit-panel" || panelId === "withdraw-panel" || panelId === "transfer-panel") && !currentUserHasPin) {
         showToast("Please set your 4-digit Transaction PIN first!", false);
         panelId = "set-pin-panel";

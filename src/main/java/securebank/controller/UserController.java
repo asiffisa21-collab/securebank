@@ -12,6 +12,8 @@ import securebank.repository.UserRepository;
 import securebank.security.AdminConfig;
 import securebank.security.JwtUtil;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +21,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
+
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
 
     @Autowired
     private UserRepository userRepository;
@@ -34,7 +38,22 @@ public class UserController {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    // 1. Signup API
+    private Map<String, Object> buildUserPayload(User user) {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("id", user.getId());
+        payload.put("fullName", user.getFullName());
+        payload.put("email", user.getEmail());
+        payload.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
+        payload.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
+        payload.put("dateOfBirth", user.getDateOfBirth() != null ? user.getDateOfBirth().toString() : null);
+        payload.put("address", user.getAddress());
+        payload.put("pincode", user.getPincode());
+        payload.put("age", user.calculateAge());
+        payload.put("isSeniorCitizen", user.isSeniorCitizen());
+        return payload;
+    }
+
+    // 1. Signup API (Includes Date of Birth, Address, and 6-Digit Pincode)
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@RequestBody User user) {
         if (user.getFullName() == null || user.getFullName().trim().isEmpty()) {
@@ -46,13 +65,31 @@ public class UserController {
         if (user.getPassword() == null || user.getPassword().length() < 6) {
             return ResponseEntity.badRequest().body("Password must be at least 6 characters long!");
         }
+        if (user.getDateOfBirth() == null) {
+            return ResponseEntity.badRequest().body("Date of birth is required!");
+        }
+        if (user.getDateOfBirth().isAfter(LocalDate.now(IST_ZONE))) {
+            return ResponseEntity.badRequest().body("Date of birth cannot be in the future!");
+        }
+        if (user.getAddress() == null || user.getAddress().trim().length() < 5) {
+            return ResponseEntity.badRequest().body("Please enter your complete residential address!");
+        }
+        String pincode = user.getPincode() != null ? user.getPincode().trim() : "";
+        if (!pincode.matches("\\d{6}")) {
+            return ResponseEntity.badRequest().body("Area pincode must be a valid 6-digit number!");
+        }
+
         Optional<User> existingUser = userRepository.findByEmail(user.getEmail().trim());
         if (existingUser.isPresent()) {
             return ResponseEntity.badRequest().body("Email is already registered!");
         }
+
         user.setEmail(user.getEmail().trim());
         user.setFullName(user.getFullName().trim());
+        user.setAddress(user.getAddress().trim());
+        user.setPincode(pincode);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+
         User savedUser = userRepository.save(user);
         return ResponseEntity.ok(savedUser);
     }
@@ -77,18 +114,13 @@ public class UserController {
 
         String token = jwtUtil.generateToken(user.getId(), user.getEmail());
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("id", user.getId());
-        response.put("fullName", user.getFullName());
-        response.put("email", user.getEmail());
+        Map<String, Object> response = buildUserPayload(user);
         response.put("token", token);
-        response.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
-        response.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
 
         return ResponseEntity.ok(response);
     }
 
-    // 3. Current Authenticated User Info (keeps hasPin & isAdmin fresh on refresh)
+    // 3. Current Authenticated User Info
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(HttpServletRequest httpRequest) {
         String authenticatedEmail = (String) httpRequest.getAttribute("userEmail");
@@ -101,18 +133,10 @@ public class UserController {
             return ResponseEntity.status(404).body("User not found!");
         }
 
-        User user = userOptional.get();
-        Map<String, Object> response = new HashMap<>();
-        response.put("id", user.getId());
-        response.put("fullName", user.getFullName());
-        response.put("email", user.getEmail());
-        response.put("hasPin", user.getTransactionPin() != null && !user.getTransactionPin().isEmpty());
-        response.put("isAdmin", adminConfig.isAdmin(user.getEmail()));
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(buildUserPayload(userOptional.get()));
     }
 
-    // 4. Set or Change 4-Digit Transaction PIN (requires account password)
+    // 4. Set or Change 4-Digit Transaction PIN
     @PostMapping("/set-pin")
     public ResponseEntity<?> setTransactionPin(@RequestBody Map<String, String> request,
                                                HttpServletRequest httpRequest) {
